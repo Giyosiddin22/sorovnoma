@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raqamli Qaramlik So'rovnomasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f5f7fa;--white:#fff;--green:#16a34a;--green2:#22c55e;--green3:#dcfce7;--green4:#bbf7d0;
+  --blue:#2563eb;--blue2:#eff6ff;--orange:#f97316;--orange2:#fff7ed;
+  --purple:#7c3aed;--purple2:#ede9fe;--cyan:#0891b2;--cyan2:#e0f2fe;
+  --text:#0f172a;--text2:#475569;--text3:#94a3b8;
+  --border:#e2e8f0;--border2:#f1f5f9;--red:#ef4444;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.06);
+  --shadow2:0 2px 8px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.08);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.page{display:none;}.page.active{display:block;}
+
+/* ── LANDING ── */
+.landing{min-height:100vh;display:flex;flex-direction:column;}
+.landing-nav{padding:18px 32px;display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1.5px solid var(--border);}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Unbounded',sans-serif;font-size:13px;font-weight:900;color:var(--green);}
+.nav-dot{width:30px;height:30px;background:var(--green);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.nav-admin{font-size:13px;font-weight:600;color:var(--text3);cursor:pointer;padding:9px 18px;border-radius:100px;border:1.5px solid var(--border);transition:all .2s;}
+.nav-admin:hover{border-color:var(--green);color:var(--green);background:var(--green3);}
+.landing-hero{flex:1;display:flex;align-items:center;justify-content:center;padding:56px 24px 80px;}
+.hero-inner{max-width:620px;width:100%;text-align:center;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--green3);border:1.5px solid var(--green4);border-radius:100px;padding:7px 20px;font-size:13px;font-weight:600;color:var(--green);margin-bottom:28px;}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:var(--green2);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-inner h1{font-family:'Unbounded',sans-serif;font-size:clamp(1.6rem,5vw,2.7rem);font-weight:900;line-height:1.18;color:var(--text);margin-bottom:18px;letter-spacing:-1.5px;}
+.hero-inner h1 .accent{color:var(--green);}
+.hero-inner p{color:var(--text2);font-size:16px;line-height:1.75;margin-bottom:36px;max-width:480px;margin-left:auto;margin-right:auto;}
+.hero-pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:40px;}
+.pill{display:flex;align-items:center;gap:7px;background:white;border:1.5px solid var(--border);border-radius:100px;padding:9px 20px;font-size:13px;font-weight:600;color:var(--text2);box-shadow:var(--shadow);}
+.btn-start{display:inline-flex;align-items:center;gap:10px;background:var(--green);color:white;font-size:16px;font-weight:700;padding:16px 42px;border-radius:100px;border:none;cursor:pointer;transition:all .25s;box-shadow:0 4px 20px rgba(22,163,74,.3);font-family:'Plus Jakarta Sans',sans-serif;}
+.btn-start:hover{background:#15803d;transform:translateY(-2px);}
+.hero-cards{margin-top:52px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;}
+.hc{background:white;border:1.5px solid var(--border);border-radius:14px;padding:18px 22px;text-align:left;box-shadow:var(--shadow);min-width:130px;}
+.hc-icon{font-size:22px;margin-bottom:10px;}
+.hc-val{font-family:'Unbounded',sans-serif;font-size:24px;font-weight:900;color:var(--green);line-height:1;}
+.hc-lbl{font-size:12px;color:var(--text3);margin-top:5px;font-weight:500;}
+
+/* ── SURVEY ── */
+.survey-page{min-height:100vh;background:var(--bg);}
+.survey-header{background:white;border-bottom:1.5px solid var(--border);padding:14px 24px;position:sticky;top:0;z-index:20;box-shadow:0 1px 8px rgba(0,0,0,.04);}
+.sh-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:16px;}
+.sh-logo{font-family:'Unbounded',sans-serif;font-size:12px;font-weight:900;color:var(--green);white-space:nowrap;}
+.sh-prog{flex:1;}
+.sh-top{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px;}
+.sh-top .sc{color:var(--green);}
+.sh-top .sp{color:var(--text3);}
+.sh-track{height:6px;background:var(--border2);border-radius:100px;overflow:hidden;}
+.sh-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:100px;transition:width .45s cubic-bezier(.4,0,.2,1);}
+.survey-body{max-width:720px;margin:0 auto;padding:32px 20px 64px;}
+.qc{background:white;border:1.5px solid var(--border);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);animation:fadeUp .35s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.qtag-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.qstep{font-family:'Unbounded',sans-serif;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;}
+.qchip{font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;}
+.ch-h{background:var(--blue2);color:var(--blue);}
+.ch-s{background:var(--green3);color:var(--green);}
+.ch-i{background:var(--orange2);color:var(--orange);}
+.ch-p{background:var(--purple2);color:var(--purple);}
+.ch-c{background:var(--cyan2);color:var(--cyan);}
+.qtitle{font-size:17px;font-weight:700;color:var(--text);line-height:1.5;margin-bottom:20px;}
+.qhint{font-size:13px;color:var(--text3);font-weight:500;margin-top:5px;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{display:flex;align-items:center;gap:13px;padding:13px 16px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:all .15s;background:var(--bg);}
+.opt:hover{border-color:#86efac;background:#f0fdf4;}
+.opt.sel{border-color:var(--green);background:var(--green3);}
+.opt input{display:none;}
+.oc{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;position:relative;transition:all .15s;background:white;}
+.opt.sel .oc{border-color:var(--green);background:var(--green);}
+.oc::after{content:'';position:absolute;inset:4px;border-radius:50%;background:white;opacity:0;transition:opacity .15s;}
+.opt.sel .oc::after{opacity:1;}
+.onum{font-size:11px;font-weight:700;color:var(--text3);min-width:16px;}
+.opt.sel .onum{color:var(--green);}
+.otxt{font-size:14px;font-weight:500;color:var(--text);line-height:1.4;}
+.qnav{display:flex;gap:10px;margin-top:24px;}
+.btn-bk{background:white;border:1.5px solid var(--border);color:var(--text2);font-size:14px;font-weight:600;padding:12px 22px;border-radius:100px;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;}
+.btn-bk:hover{border-color:var(--text3);}
+.btn-nxt{flex:1;background:var(--green);color:white;font-size:14px;font-weight:700;padding:12px 24px;border-radius:100px;border:none;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(22,163,74,.25);font-family:'Plus Jakarta Sans',sans-serif;}
+.btn-nxt:hover{background:#15803d;}
+.btn-nxt:disabled{opacity:.5;cursor:not-allowed;}
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);background:white;border:1.5px solid var(--green4);border-radius:100px;padding:10px 24px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--green);box-shadow:0 4px 24px rgba(22,163,74,.2);z-index:999;opacity:0;transition:all .4s cubic-bezier(.4,0,.2,1);pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:998;}
+
+/* ── CERTIFICATE ── */
+.cert-page{min-height:100vh;background:linear-gradient(135deg,#f0fdf4,#dcfce7 50%,#f0f9ff);display:flex;align-items:center;justify-content:center;padding:32px 20px;}
+.cert-wrap{max-width:700px;width:100%;animation:certIn .8s cubic-bezier(.4,0,.2,1) both;}
+@keyframes certIn{from{opacity:0;transform:scale(.9) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.cert-input-card{background:white;border-radius:24px;padding:44px 32px;text-align:center;box-shadow:var(--shadow2);}
+.cert-input-card .big-icon{font-size:56px;margin-bottom:16px;}
+.cert-input-card h3{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:900;margin-bottom:10px;}
+.cert-input-card p{color:var(--text2);font-size:15px;margin-bottom:28px;line-height:1.6;}
+.name-input{width:100%;max-width:380px;border:2px solid var(--border);border-radius:12px;padding:14px 16px;font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;color:var(--text);outline:none;transition:border-color .2s;text-align:center;letter-spacing:.5px;}
+.name-input:focus{border-color:var(--green);}
+.btn-cert{background:var(--green);color:white;font-size:15px;font-weight:700;padding:14px 36px;border-radius:100px;border:none;cursor:pointer;margin-top:18px;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 4px 18px rgba(22,163,74,.3);transition:all .2s;display:inline-flex;align-items:center;gap:8px;}
+.btn-cert:hover{background:#15803d;transform:translateY(-1px);}
+.skip-link{display:block;margin-top:16px;font-size:13px;color:var(--text3);cursor:pointer;}
+.skip-link:hover{color:var(--text);}
+.cert-preview{background:white;border-radius:16px;overflow:hidden;box-shadow:var(--shadow2);margin-bottom:18px;}
+.cert-preview canvas{display:block;width:100%;height:auto;}
+.cert-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn-download{display:flex;align-items:center;gap:8px;background:var(--green);color:white;font-size:14px;font-weight:700;padding:13px 28px;border-radius:100px;border:none;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(22,163,74,.3);font-family:'Plus Jakarta Sans',sans-serif;}
+.btn-download:hover{background:#15803d;transform:translateY(-1px);}
+.btn-home2{display:flex;align-items:center;gap:8px;background:white;color:var(--text2);font-size:14px;font-weight:600;padding:13px 24px;border-radius:100px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;}
+.btn-home2:hover{border-color:var(--text3);}
+
+/* ── ADMIN LOGIN ── */
+.al-pg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;background:var(--bg);}
+.al-card{background:white;border:1.5px solid var(--border);border-radius:24px;padding:40px;max-width:400px;width:100%;box-shadow:var(--shadow2);}
+.al-icon{width:52px;height:52px;background:var(--green3);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:20px;}
+.al-card h2{font-family:'Unbounded',sans-serif;font-size:1.2rem;font-weight:900;margin-bottom:6px;}
+.al-sub{color:var(--text3);font-size:13px;margin-bottom:28px;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:7px;}
+.fg input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .2s;background:var(--bg);}
+.fg input:focus{border-color:var(--green);background:white;}
+.err{color:var(--red);font-size:13px;font-weight:500;margin-top:8px;display:none;}
+.btn-login{width:100%;background:var(--green);color:white;border:none;border-radius:10px;padding:14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px;transition:all .2s;}
+.btn-login:hover{background:#15803d;}
+.btn-login:disabled{opacity:.5;cursor:not-allowed;}
+.al-back{display:block;text-align:center;margin-top:16px;color:var(--text3);font-size:13px;cursor:pointer;}
+
+/* ── ADMIN PANEL ── */
+.admin-pg{min-height:100vh;background:var(--bg);}
+.atopbar{background:white;border-bottom:1.5px solid var(--border);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:30;}
+.atl{display:flex;align-items:center;gap:12px;}
+.atlogo{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:900;color:var(--green);}
+.atdiv{width:1px;height:20px;background:var(--border);}
+.attitle{font-size:14px;font-weight:600;color:var(--text2);}
+.atr{display:flex;gap:8px;}
+.tbtn{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:white;color:var(--text2);transition:all .2s;}
+.tbtn.g{background:var(--green3);border-color:var(--green4);color:var(--green);}
+.tbtn.r{color:var(--red);border-color:#fecaca;}
+.tbtn.r:hover{background:#fef2f2;}
+.acontent{max-width:1200px;margin:0 auto;padding:28px 24px;}
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px;}
+.kpi{background:white;border:1.5px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);}
+.kpi-lbl{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;}
+.kpi-val{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:900;color:var(--green);}
+.kpi-val.sm{font-size:14px;color:var(--text);font-weight:600;padding-top:4px;}
+.filter-bar{background:white;border:1.5px solid var(--border);border-radius:14px;padding:16px 20px;margin-bottom:20px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.filter-label{font-size:13px;font-weight:700;color:var(--text2);white-space:nowrap;}
+.filter-select{border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text);background:var(--bg);outline:none;cursor:pointer;min-width:220px;transition:border-color .2s;}
+.filter-select:focus{border-color:var(--green);}
+.filter-badge{background:var(--green3);color:var(--green);font-size:12px;font-weight:700;padding:4px 12px;border-radius:100px;}
+.filter-reset{background:none;border:1.5px solid var(--border);color:var(--text3);font-size:12px;font-weight:600;padding:7px 16px;border-radius:100px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;}
+.filter-reset:hover{border-color:var(--red);color:var(--red);}
+.tabs-row{display:flex;gap:4px;background:white;padding:5px;border-radius:12px;border:1.5px solid var(--border);width:fit-content;margin-bottom:24px;box-shadow:var(--shadow);}
+.atab{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text3);transition:all .2s;border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;}
+.atab.active{background:var(--green);color:white;box-shadow:0 2px 8px rgba(22,163,74,.25);}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.dash-grid.full{grid-template-columns:1fr;}
+.dash-card{background:white;border:1.5px solid var(--border);border-radius:14px;padding:20px;box-shadow:var(--shadow);}
+.dash-card-hd{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.dash-qnum{font-family:'Unbounded',sans-serif;font-size:10px;font-weight:700;color:white;background:var(--green);padding:3px 9px;border-radius:100px;}
+.dash-qtitle{font-size:13px;font-weight:700;color:var(--text);flex:1;}
+.dash-qnote{font-size:11px;color:var(--text3);}
+.dash-stitle{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin:20px 0 12px;}
+.dash-sdiv{height:1.5px;background:var(--border);margin:20px 0;}
+.db-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.db-label{font-size:12px;color:var(--text2);min-width:160px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.db-track{flex:1;height:8px;background:var(--border2);border-radius:100px;overflow:hidden;}
+.db-fill{height:100%;border-radius:100px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+.db-stat{font-size:12px;font-weight:700;color:var(--text2);min-width:64px;text-align:right;}
+.donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.donut-legend{display:flex;flex-direction:column;gap:8px;flex:1;}
+.donut-leg-row{display:flex;align-items:center;gap:8px;font-size:12px;}
+.donut-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.rsec{background:white;border:1.5px solid var(--border);border-radius:14px;padding:22px;margin-bottom:14px;box-shadow:var(--shadow);}
+.rsec-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.rbadge{background:var(--green3);color:var(--green);font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;}
+.olist{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;}
+.oi{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--text2);line-height:1.55;}
+.oi-meta{font-size:11px;color:var(--text3);margin-top:5px;}
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{background:var(--bg);padding:9px 12px;text-align:left;font-weight:700;color:var(--text3);font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1.5px solid var(--border);}
+tbody td{padding:10px 12px;color:var(--text);border-bottom:1px solid var(--border2);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+tbody tr:hover td{background:#fafafa;}
+.loading-blk{text-align:center;padding:48px 20px;color:var(--text3);font-size:14px;}
+.spin{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 12px;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty-blk{text-align:center;padding:48px;color:var(--text3);}
+@media(max-width:900px){.kpi-row{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:600px){
+  .kpi-row{grid-template-columns:1fr 1fr;}
+  .acontent{padding:16px 12px;}
+  .atopbar{padding:0 14px;}
+  .hero-cards{display:none;}
+  .landing-nav{padding:14px 18px;}
+  .filter-bar{flex-direction:column;align-items:flex-start;}
+  .dash-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+<canvas id="confetti-canvas" style="display:none"></canvas>
+
+<!-- ══ LANDING ══ -->
+<div class="page active" id="page-landing">
+<div class="landing">
+  <nav class="landing-nav">
+    <div class="nav-logo"><div class="nav-dot">📱</div>RAQAMLI QARAMLIK</div>
+    <div class="nav-admin" onclick="showPage('page-admin-login')">🔒 Admin panel</div>
+  </nav>
+  <div class="landing-hero"><div class="hero-inner">
+    <div class="hero-badge"><div class="badge-dot"></div>Ilmiy-amaliy tadqiqot · 2026</div>
+    <h1>Yoshlar orasida <span class="accent">raqamli qaramlik</span> holati tadqiqoti</h1>
+    <p>Internet va ijtimoiy tarmoqlarga qaramlik, raqamli detoks va sog'lom raqamli odatlar bo'yicha Surxondaryo viloyati yoshlari o'rtasida o'tkazilayotgan ilmiy-amaliy so'rovnoma.</p>
+    <div class="hero-pills">
+      <div class="pill">📋 10 ta savol</div>
+      <div class="pill">⏱ ~3 daqiqa</div>
+      <div class="pill">🔒 Anonim</div>
+      <div class="pill">🎖 Sertifikat</div>
+    </div>
+    <button class="btn-start" onclick="startSurvey()">So'rovnomani boshlash &#8594;</button>
+    <div class="hero-cards">
+      <div class="hc"><div class="hc-icon">📱</div><div class="hc-val">10</div><div class="hc-lbl">Savol</div></div>
+      <div class="hc"><div class="hc-icon">🧠</div><div class="hc-val">Detoks</div><div class="hc-lbl">Raqamli</div></div>
+      <div class="hc"><div class="hc-icon">📊</div><div class="hc-val" id="hero-count">—</div><div class="hc-lbl">Qatnashuvchi</div></div>
+    </div>
+  </div></div>
+</div></div>
+
+<!-- ══ SO'ROVNOMA ══ -->
+<div class="page" id="page-survey">
+<div class="survey-page">
+  <div class="survey-header"><div class="sh-inner">
+    <div class="sh-logo">📱 QARAMLIK</div>
+    <div class="sh-prog">
+      <div class="sh-top"><span id="prog-txt" class="sc">Savol 1/10</span><span id="prog-pct" class="sp">0%</span></div>
+      <div class="sh-track"><div class="sh-fill" id="sh-fill" style="width:0%"></div></div>
+    </div>
+  </div></div>
+  <div class="survey-body">
+
+    <!-- Q1 -->
+    <div class="qc" id="q1" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 1/10</span><span class="qchip ch-s">Odatlar</span></div>
+      <div class="qtitle">Ertalab uyg'onganingizda birinchi bo'lib nima qilasiz?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q1" value="Yuvunaman, badantarbiya qilaman"><div class="oc"></div><span class="onum">1</span><span class="otxt">Yuvunaman, badantarbiya qilaman yoki nonushtaga tayyorlanaman</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Muhim xabarlarni tekshiraman"><div class="oc"></div><span class="onum">2</span><span class="otxt">Telefonimga qarab, faqat muhim xabarlar yoki qo'ng'iroqlarni tekshiraman</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Lentani koraman"><div class="oc"></div><span class="onum">3</span><span class="otxt">Ijtimoiy tarmoqlardagi lentani (Reels/Shorts, yangiliklar) ko'rishni boshlayman va kamida 10–15 daqiqa yotaman</span></label>
+        <label class="opt"><input type="radio" name="q1" value="Soatga qarab boshqa ishga otaman"><div class="oc"></div><span class="onum">4</span><span class="otxt">Soat necha bo'lganini ko'rish uchun telefonga qarayman va darhol boshqa ishlarga o'taman</span></label>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="qc" id="q2" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 2/10</span><span class="qchip ch-h">Nazorat</span></div>
+      <div class="qtitle">Rejalashtirgan vaqtingizdan ko'ra internetda uzoqroq qolib ketish holatlari sizda qanchalik tez-tez kuzatiladi?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q2" value="Deyarli har kuni"><div class="oc"></div><span class="onum">1</span><span class="otxt">Deyarli har kuni ("Hozir chiqaman" deb soatlab qolib ketaman)</span></label>
+        <label class="opt"><input type="radio" name="q2" value="Tez-tez (haftada 3-4 marta)"><div class="oc"></div><span class="onum">2</span><span class="otxt">Tez-tez (haftada 3–4 marta)</span></label>
+        <label class="opt"><input type="radio" name="q2" value="Bazida"><div class="oc"></div><span class="onum">3</span><span class="otxt">Ba'zida (faqat qiziqarli narsa chiqib qolsa)</span></label>
+        <label class="opt"><input type="radio" name="q2" value="Juda kamdan-kam"><div class="oc"></div><span class="onum">4</span><span class="otxt">Juda kamdan-kam yoki deyarli yo'q</span></label>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="qc" id="q3" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 3/10</span><span class="qchip ch-i">His-tuyg'ular</span></div>
+      <div class="qtitle">Internet tezligi past bo'lganda yoki tarmoqqa kirish imkoningiz bo'lmaganda qanday his-tuyg'ularni boshdan kechirasiz?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q3" value="Kuchli asabiylashish, bezovtalik"><div class="oc"></div><span class="onum">1</span><span class="otxt">Kuchli asabiylashish, bezovtalik va g'azablanish</span></label>
+        <label class="opt"><input type="radio" name="q3" value="Zerikish, nima qilishni bilmaslik"><div class="oc"></div><span class="onum">2</span><span class="otxt">Zerikish va nima bilan shug'ullanishni bilmay qolish</span></label>
+        <label class="opt"><input type="radio" name="q3" value="Xotirjam qabul qilaman"><div class="oc"></div><span class="onum">3</span><span class="otxt">Hech qanday salbiy hisni sezmayman, xotirjam qabul qilaman</span></label>
+        <label class="opt"><input type="radio" name="q3" value="Yengillik his qilaman"><div class="oc"></div><span class="onum">4</span><span class="otxt">Aksincha, dam olgandek yengillik his qilaman</span></label>
+      </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="qc" id="q4" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 4/10</span><span class="qchip ch-p">Samaradorlik</span></div>
+      <div class="qtitle">Internet yoki smartfon sababli darslaringiz yoki ish faoliyatingizdagi samaradorlik pasayganini his qilganmisiz?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q4" value="Ha, juda kop bora"><div class="oc"></div><span class="onum">1</span><span class="otxt">Ha, juda ko'p bora (vazifalarni vaqtida qilmayman, baholarim/samaradorligim tushgan)</span></label>
+        <label class="opt"><input type="radio" name="q4" value="Bazida tasir qiladi"><div class="oc"></div><span class="onum">2</span><span class="otxt">Ba'zida ta'sir qiladi (chalg'ib qolaman, lekin yakunda ulguraman)</span></label>
+        <label class="opt"><input type="radio" name="q4" value="Yoq, tasir qilmagan"><div class="oc"></div><span class="onum">3</span><span class="otxt">Yo'q, o'qish/ish samaradorligimga mutlaqo ta'sir qilmagan</span></label>
+        <label class="opt"><input type="radio" name="q4" value="Ishlamayman / oqumayman"><div class="oc"></div><span class="onum">4</span><span class="otxt">Ishlamayman / o'qimayman</span></label>
+      </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="qc" id="q5" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 5/10</span><span class="qchip ch-h">Uyqu</span></div>
+      <div class="qtitle">Kechasi uxlashdan oldin yotoqda telefondan foydalanish odatingiz bormi va bu uyqungizga qanday ta'sir qiladi?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q5" value="Ha, uyqu rejimim buzilgan"><div class="oc"></div><span class="onum">1</span><span class="otxt">Ha, har kuni foydalanaman va shu sababli kech uxlab, uyqu rejimim buzilgan</span></label>
+        <label class="opt"><input type="radio" name="q5" value="Foydalanaman, uyqum kelsa qoyaman"><div class="oc"></div><span class="onum">2</span><span class="otxt">Foydalanaman, lekin uyqum kelishi bilan darhol telefonni chetga qo'yaman</span></label>
+        <label class="opt"><input type="radio" name="q5" value="Faqat muhim xabarlarga javob beraman"><div class="oc"></div><span class="onum">3</span><span class="otxt">Faqat muhim xabarlarga javob beraman, uyqumga ta'sir qilmaydi</span></label>
+        <label class="opt"><input type="radio" name="q5" value="1 soat oldin telefonni ochiraman"><div class="oc"></div><span class="onum">4</span><span class="otxt">Uxlashdan kamida 1 soat oldin telefonni butunlay o'chiraman yoki uzoqqa qo'yaman</span></label>
+      </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="qc" id="q6" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 6/10</span><span class="qchip ch-c">Munosabatlar</span></div>
+      <div class="qtitle">Oilangiz yoki yaqin do'stlaringiz telefoningizga ko'p vaqt sarflayotganingiz haqida sizga tanbeh berishadimi?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q6" value="Ha, tez-tez janjal boladi"><div class="oc"></div><span class="onum">1</span><span class="otxt">Ha, tez-tez shu sababli janjal yoki kelishmovchiliklar bo'lib turadi</span></label>
+        <label class="opt"><input type="radio" name="q6" value="Bazida aytib turishadi"><div class="oc"></div><span class="onum">2</span><span class="otxt">Ba'zida aytib turishadi, lekin jiddiy muammo emas</span></label>
+        <label class="opt"><input type="radio" name="q6" value="Yoq, bunday etroz bolmagan"><div class="oc"></div><span class="onum">3</span><span class="otxt">Yo'q, yaqinlarim tomonidan bunday e'tiroz bo'lmagan</span></label>
+        <label class="opt"><input type="radio" name="q6" value="Ular ham xuddi men kabi"><div class="oc"></div><span class="onum">4</span><span class="otxt">Mening oilam va do'stlarim ham xuddi men kabi telefondan ko'p foydalanishadi</span></label>
+      </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="qc" id="q7" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 7/10</span><span class="qchip ch-p">Qochish</span></div>
+      <div class="qtitle">Real hayotdagi muammolar, stress yoki tushkunlikdan qochish uchun internetni "boshpana" deb bilasizmi?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q7" value="Ha, darhol internetga shongiman"><div class="oc"></div><span class="onum">1</span><span class="otxt">Ha, kayfiyatim yomon bo'lsa yoki muammoga duch kelsam, chalg'ish uchun darhol internetga "sho'ng'iyman"</span></label>
+        <label class="opt"><input type="radio" name="q7" value="Bazida, biroz dam olish uchun"><div class="oc"></div><span class="onum">2</span><span class="otxt">Ba'zida (agar real hayotda charchagan bo'lsam, biroz dam olish uchun)</span></label>
+        <label class="opt"><input type="radio" name="q7" value="Yoq, real hayotda hal qilaman"><div class="oc"></div><span class="onum">3</span><span class="otxt">Yo'q, muammolarimni internet orqali emas, real hayotda hal qilishga harakat qilaman</span></label>
+        <label class="opt"><input type="radio" name="q7" value="Hech qachon chalish uchun foydalanmayman"><div class="oc"></div><span class="onum">4</span><span class="otxt">Hech qachon internetdan chalg'ish vositasi sifatida foydalanmayman</span></label>
+      </div>
+    </div>
+
+    <!-- Q8 -->
+    <div class="qc" id="q8" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 8/10</span><span class="qchip ch-h">Diqqat</span></div>
+      <div class="qtitle">Atrofingizdagi insonlar bilan jonli muloqot jarayonida ham telefoningizga bildirishnomalar kelsa, darhol unga chalg'iysizmi?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q8" value="Ha, suhbatni toxtatib ham qarayman"><div class="oc"></div><span class="onum">1</span><span class="otxt">Ha, suhbatni to'xtatib bo'lsa ham darhol telefonga qarayman</span></label>
+        <label class="opt"><input type="radio" name="q8" value="Qarab qoyaman, lekin parallel davom ettiraman"><div class="oc"></div><span class="onum">2</span><span class="otxt">Telefonga qarab qo'yaman, lekin suhbatni ham parallel davom ettiraman</span></label>
+        <label class="opt"><input type="radio" name="q8" value="Faqat qongiroq bolsa qarayman"><div class="oc"></div><span class="onum">3</span><span class="otxt">Faqat qo'ng'iroq bo'lsa qarayman, xabarlarni keyinga qoldiraman</span></label>
+        <label class="opt"><input type="radio" name="q8" value="Suhbat tugamaguncha olmayman"><div class="oc"></div><span class="onum">4</span><span class="otxt">Suhbat tugamaguncha telefonni cho'ntagimdan yoki sumkamdan olmayman</span></label>
+      </div>
+    </div>
+
+    <!-- Q9 -->
+    <div class="qc" id="q9" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 9/10</span><span class="qchip ch-c">Mustaqillik</span></div>
+      <div class="qtitle">Telefonsiz yoki internetsiz necha kun yoki soat yashay olishingizga ko'zingiz yetadi?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q9" value="Bir necha soat ham chiday olmayman"><div class="oc"></div><span class="onum">1</span><span class="otxt">Bir necha soat ham chiday olmayman, doim aloqada bo'lishim shart</span></label>
+        <label class="opt"><input type="radio" name="q9" value="Maksimal 1 kun chidashim mumkin"><div class="oc"></div><span class="onum">2</span><span class="otxt">Maksimal 1 kun yoki yarim kun chidashim mumkin</span></label>
+        <label class="opt"><input type="radio" name="q9" value="Bir necha kun bemalol yashay olaman"><div class="oc"></div><span class="onum">3</span><span class="otxt">Bir necha kun, masalan, dam olish kunlari internetsiz bemalol yashay olaman</span></label>
+        <label class="opt"><input type="radio" name="q9" value="Umuman qiyinchilik yoq"><div class="oc"></div><span class="onum">4</span><span class="otxt">Men uchun buning umuman qiyinchiligi yo'q, xohlagancha yashay olaman</span></label>
+      </div>
+    </div>
+
+    <!-- Q10 -->
+    <div class="qc" id="q10" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 10/10</span><span class="qchip ch-p">Detoks</span></div>
+      <div class="qtitle">Internetga sarflayotgan vaqtingizni kamaytirishga, ya'ni raqamli detoks qilishga harakat qilib ko'rganmisiz?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q10" value="Ha, lekin eski odatga qaytdim"><div class="oc"></div><span class="onum">1</span><span class="otxt">Ha, ko'p marta harakat qildim, lekin baribir uzoqqa bormay yana eski odatga qaytdim</span></label>
+        <label class="opt"><input type="radio" name="q10" value="Ha, vaqtimni cheklay oldim"><div class="oc"></div><span class="onum">2</span><span class="otxt">Ha, harakat qildim va vaqtimni muvaffaqiyatli cheklay oldim (dasturlar, limitlar orqali)</span></label>
+        <label class="opt"><input type="radio" name="q10" value="Yoq, ehtiyoj sezmayman"><div class="oc"></div><span class="onum">3</span><span class="otxt">Yo'q, chunki bunga ehtiyoj sezmayman (vaqtimni me'yorda deb hisoblayman)</span></label>
+        <label class="opt"><input type="radio" name="q10" value="Yoq, lekin sinab kormoqchiman"><div class="oc"></div><span class="onum">4</span><span class="otxt">Yo'q, lekin yaqin orada buni sinab ko'rmoqchiman</span></label>
+      </div>
+    </div>
+
+    <div class="qnav">
+      <button class="btn-bk" id="btn-back" onclick="prevQ()" style="display:none">&#8592; Orqaga</button>
+      <button class="btn-nxt" id="btn-next" onclick="nextQ()">Davom etish &#8594;</button>
+    </div>
+  </div>
+</div></div>
+
+<!-- ══ SERTIFIKAT ══ -->
+<div class="page" id="page-success">
+<div class="cert-page"><div class="cert-wrap">
+  <div id="cert-input-step" class="cert-input-card">
+    <div class="big-icon">🎉</div>
+    <h3>Tabriklaymiz!</h3>
+    <p>Javoblaringiz muvaffaqiyatli saqlandi.<br>Sertifikat olish uchun ism va familiyangizni kiriting:</p>
+    <input class="name-input" id="cert-name" placeholder="ISM FAMILIYA" maxlength="50"
+      onkeydown="if(event.key==='Enter')genCert()" oninput="this.value=this.value.toUpperCase()">
+    <br>
+    <button class="btn-cert" onclick="genCert()">🎖 Sertifikat olish</button>
+    <a class="skip-link" onclick="showPage('page-landing')">Sertifikatsiz davom etish &#8594;</a>
+  </div>
+  <div id="cert-show-step" style="display:none">
+    <div class="cert-preview"><canvas id="cert-canvas"></canvas></div>
+    <div class="cert-actions">
+      <button class="btn-download" onclick="downloadCert()">&#8595; Sertifikatni yuklash</button>
+      <button class="btn-home2" onclick="showPage('page-landing')">&#8592; Bosh sahifa</button>
+    </div>
+  </div>
+</div></div></div>
+
+<!-- ══ ADMIN LOGIN ══ -->
+<div class="page" id="page-admin-login">
+<div class="al-pg"><div class="al-card">
+  <div class="al-icon">🔒</div>
+  <h2>Admin Panel</h2>
+  <div class="al-sub">Firebase email va parol bilan kiring</div>
+  <div class="fg"><label>Email</label><input type="email" id="al-email" placeholder="admin@sorovnoma.uz"></div>
+  <div class="fg"><label>Parol</label><input type="password" id="al-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+  <div class="err" id="al-err">Email yoki parol noto'g'ri!</div>
+  <button class="btn-login" id="al-btn" onclick="adminLogin()">Kirish</button>
+  <a class="al-back" onclick="showPage('page-landing')">&#8592; Orqaga qaytish</a>
+</div></div></div>
+
+<!-- ══ ADMIN PANEL ══ -->
+<div class="page" id="page-admin">
+<div class="admin-pg">
+  <div class="atopbar">
+    <div class="atl">
+      <div class="atlogo">📱 QARAMLIK</div>
+      <div class="atdiv"></div>
+      <div class="attitle" id="admin-title">Natijalar paneli</div>
+    </div>
+    <div class="atr">
+      <button class="tbtn g" onclick="exportExcel()">📥 Excel</button>
+      <button class="tbtn g" onclick="exportCSV()">&#8595; CSV</button>
+      <button class="tbtn" onclick="loadAdminData()">&#8635; Yangilash</button>
+      <button class="tbtn r" onclick="adminLogout()">Chiqish</button>
+    </div>
+  </div>
+  <div class="acontent">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-lbl">Jami javoblar</div><div class="kpi-val" id="k-total">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Bugun</div><div class="kpi-val" id="k-today">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Har kuni qolib ketadi</div><div class="kpi-val" id="k-online">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Detoks qilmagan</div><div class="kpi-val" id="k-phone">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Oxirgi javob</div><div class="kpi-val sm" id="k-last">—</div></div>
+    </div>
+    <div class="filter-bar">
+      <span class="filter-label">🔍 Filtr:</span>
+      <select class="filter-select" id="main-filter" onchange="applyFilter()">
+        <option value="">— Barchasi —</option>
+        <option value="q2_1">Har kuni qolib ketadi</option>
+        <option value="q2_2">Tez-tez (haftada 3-4 marta)</option>
+        <option value="q2_3">Ba'zida qolib ketadi</option>
+        <option value="q2_4">Juda kamdan-kam</option>
+      </select>
+      <span class="filter-badge" id="filter-count"></span>
+      <button class="filter-reset" onclick="resetFilter()">&#10005; Tozalash</button>
+    </div>
+    <div class="tabs-row">
+      <button class="atab active" onclick="showTab('t-charts')">📊 Diagrammalar</button>
+      <button class="atab" onclick="showTab('t-open')">📝 Tafsilot</button>
+      <button class="atab" onclick="showTab('t-all')">📋 Barcha javoblar</button>
+    </div>
+    <div id="t-charts"><div id="tc-load" class="loading-blk"><div class="spin"></div>Yuklanmoqda...</div><div id="tc-body" style="display:none"></div></div>
+    <div id="t-open"  style="display:none"><div id="to-load" class="loading-blk"><div class="spin"></div>Yuklanmoqda...</div><div id="to-body" style="display:none"></div></div>
+    <div id="t-all"   style="display:none"><div id="ta-load" class="loading-blk"><div class="spin"></div>Yuklanmoqda...</div><div id="ta-body" style="display:none"></div></div>
+  </div>
+</div></div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   FIREBASE — o'z config'ingizni kiriting
+═══════════════════════════════════════════════ */
+const FB_CONFIG = {
+  apiKey:            "AIzaSyCWzC7R0JZ1PgWa0InwRJ0mkPbQrxCUZJY",
+  authDomain:        "ijtimoiy-tarmoq-d9863.firebaseapp.com",
+  projectId:         "ijtimoiy-tarmoq-d9863",
+  storageBucket:     "ijtimoiy-tarmoq-d9863.firebasestorage.app",
+  messagingSenderId: "611681009534",
+  appId:             "1:611681009534:web:d18b7ebfb1b23aa3e0fd2f",
+  measurementId:     "G-WLSEKPTPWQ"
+};
+const COLL = "raqamli_qaramlik";
+
+let db = null, auth = null;
+try {
+  firebase.initializeApp(FB_CONFIG);
+  db   = firebase.firestore();
+  auth = firebase.auth();
+  auth.onAuthStateChanged(u => {
+    if (u && document.getElementById('page-admin-login').classList.contains('active')) {
+      showPage('page-admin');
+      loadAdminData();
+    }
+  });
+  db.collection(COLL).get()
+    .then(s => { document.getElementById('hero-count').textContent = s.size; })
+    .catch(() => {});
+} catch(e) {}
+
+/* ═══════════════════════════════════════════════
+   NAVIGATSIYA
+═══════════════════════════════════════════════ */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+/* ═══════════════════════════════════════════════
+   SO'ROVNOMA
+═══════════════════════════════════════════════ */
+const TOTAL = 10;
+let curQ = 1;
+const ans = {};
+
+function startSurvey() {
+  if (localStorage.getItem('raqamli_done') === '1') {
+    alert("Siz allaqachon so'rovnomada qatnashgansiz. Rahmat!");
+    return;
+  }
+  curQ = 1;
+  Object.keys(ans).forEach(k => delete ans[k]);
+  document.querySelectorAll('input[type=radio]').forEach(i => i.checked = false);
+  document.querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+  showPage('page-survey');
+  renderQ();
+}
+
+function renderQ() {
+  for (let i = 1; i <= TOTAL; i++) {
+    const el = document.getElementById('q' + i);
+    if (el) el.style.display = (i === curQ) ? 'block' : 'none';
+  }
+  const pct = Math.round(((curQ - 1) / TOTAL) * 100);
+  document.getElementById('sh-fill').style.width  = pct + '%';
+  document.getElementById('prog-txt').textContent = 'Savol ' + curQ + '/' + TOTAL;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('btn-back').style.display = curQ > 1 ? 'flex' : 'none';
+  document.getElementById('btn-next').textContent    = curQ === TOTAL ? 'Yuborish ✓' : 'Davom etish →';
+}
+
+function getAns() {
+  const sel = document.querySelector('input[name="q' + curQ + '"]:checked');
+  if (!sel) { alert('Iltimos, javob tanlang!'); return null; }
+  return sel.value;
+}
+
+function nextQ() {
+  const v = getAns();
+  if (v === null) return;
+  ans['q' + curQ] = v;
+  if (curQ < TOTAL) { showToast(curQ); curQ++; renderQ(); }
+  else submitSurvey();
+}
+
+function prevQ() {
+  if (curQ > 1) { curQ--; renderQ(); }
+}
+
+document.addEventListener('change', e => {
+  if (e.target.type === 'radio') {
+    document.querySelectorAll('input[name="' + e.target.name + '"]')
+      .forEach(r => r.closest('.opt').classList.toggle('sel', r.checked));
+  }
+});
+
+async function submitSurvey() {
+  const btn = document.getElementById('btn-next');
+  btn.disabled = true;
+  btn.textContent = 'Saqlanmoqda...';
+  try {
+    if (db) {
+      await db.collection(COLL).add({
+        ...ans,
+        ts: Date.now(),
+        submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+    localStorage.setItem('raqamli_done', '1');
+    showPage('page-success');
+    startConfetti();
+  } catch(e) {
+    alert('Xatolik: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = 'Yuborish ✓';
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+const TOASTS = [
+  {icon:'👏', msg:"Zo'r! Davom eting!"},
+  {icon:'💡', msg:"Ajoyib!"},
+  {icon:'🔥', msg:"Zo'r javob!"},
+  {icon:'⭐', msg:"Barakalla!"},
+  {icon:'🚀', msg:"Mukammal!"},
+  {icon:'🎯', msg:"To'g'ri yo'ldasiz!"},
+  {icon:'✨', msg:"Ajoyib!"},
+  {icon:'🏆', msg:"Deyarli yetib keldingiz!"},
+  {icon:'💪', msg:"Juda yaxshi!"}
+];
+let toastTimer;
+function showToast(q) {
+  const t = TOASTS[Math.min(q - 1, TOASTS.length - 1)];
+  document.getElementById('toast-icon').textContent = t.icon;
+  document.getElementById('toast-msg').textContent  = t.msg;
+  document.getElementById('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => document.getElementById('toast').classList.remove('show'), 2200);
+}
+
+/* ═══════════════════════════════════════════════
+   CONFETTI
+═══════════════════════════════════════════════ */
+function startConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.style.display = 'block';
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx    = canvas.getContext('2d');
+  const colors = ['#16a34a','#22c55e','#4ade80','#fbbf24','#60a5fa','#f472b6','#a78bfa'];
+  const pieces = Array.from({length: 120}, () => ({
+    x: Math.random() * canvas.width,
+    y: -10 - Math.random() * 200,
+    r: Math.random() * 6 + 3,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    tilt: 0, tiltAngle: 0, tiltSpeed: Math.random() * .05 + .02
+  }));
+  let frame = 0;
+  (function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.beginPath(); ctx.lineWidth = p.r / 2; ctx.strokeStyle = p.color;
+      ctx.moveTo(p.x + p.tilt + p.r / 4, p.y);
+      ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 4);
+      ctx.stroke();
+      p.tiltAngle += p.tiltSpeed;
+      p.y += (Math.cos(frame * .01) + 3 + p.r / 2) / 2;
+      p.tilt = Math.sin(p.tiltAngle) * 15;
+      if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+    });
+    frame++;
+    if (frame < 220) requestAnimationFrame(draw);
+    else { ctx.clearRect(0, 0, canvas.width, canvas.height); canvas.style.display = 'none'; }
+  })();
+}
+
+/* ═══════════════════════════════════════════════
+   SERTIFIKAT — cert_blank.png ustiga chiziladi
+   Rasm o'lchami: 2000 x 1414 px
+   Ism chiziq: y=808, x=317..1701
+   Sana joyi: y=1100 atrofida, chap
+   ID joyi:   y=1100 atrofida, o'rta
+═══════════════════════════════════════════════ */
+function genCert() {
+  const name = document.getElementById('cert-name').value.trim().toUpperCase();
+  if (!name) { document.getElementById('cert-name').focus(); return; }
+  document.getElementById('cert-input-step').style.display = 'none';
+  document.getElementById('cert-show-step').style.display  = 'block';
+
+  const canvas = document.getElementById('cert-canvas');
+  const img    = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = function() {
+    canvas.width  = img.width;   // 2000
+    canvas.height = img.height;  // 1414
+    const ctx = canvas.getContext('2d');
+
+    // 1. Blanki chizamiz
+    ctx.drawImage(img, 0, 0);
+
+    const navy = '#0d2a66';
+
+    // ISM: x=622..1393 oralig'i (markazga), y=742, bold max54px min22px
+    const areaW = 1393 - 622;
+    let fs = 54;
+    ctx.font = 'bold ' + fs + 'px Arial';
+    while (ctx.measureText(name).width > areaW && fs > 22) {
+      fs--;
+      ctx.font = 'bold ' + fs + 'px Arial';
+    }
+    const tw = ctx.measureText(name).width;
+    ctx.fillStyle = navy;
+    ctx.textAlign = 'left';
+    ctx.fillText(name, 622 + (areaW - tw) / 2, 742);
+
+    // SANA: x=(267+420)/2=343 markazga, y=1175, bold 30px
+    const now = new Date();
+    const dateStr = String(now.getDate()).padStart(2,'0') + '.'
+                  + String(now.getMonth()+1).padStart(2,'0') + '.'
+                  + now.getFullYear();
+    ctx.font = 'bold 30px Arial';
+    ctx.fillStyle = navy;
+    ctx.textAlign = 'center';
+    ctx.fillText(dateStr, (267 + 420) / 2, 1175);
+
+    // ID: x=514 chapdan, y=1175, bold 30px
+    const idStr = 'ID:' + String(Math.floor(Math.random() * 90000 + 10000));
+    ctx.textAlign = 'left';
+    ctx.fillText(idStr, 514, 1175);
+  };
+  img.src = 'cert_blank.png';
+}
+
+function downloadCert() {
+  const canvas = document.getElementById('cert-canvas');
+  const name   = document.getElementById('cert-name').value.trim() || 'sertifikat';
+  const a = document.createElement('a');
+  a.download = 'sertifikat-' + name + '.png';
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+/* ═══════════════════════════════════════════════
+   ADMIN — AUTH
+═══════════════════════════════════════════════ */
+async function adminLogin() {
+  const email = document.getElementById('al-email').value.trim();
+  const pass  = document.getElementById('al-pass').value;
+  const errEl = document.getElementById('al-err');
+  const btn   = document.getElementById('al-btn');
+  errEl.style.display = 'none';
+  if (!email || !pass) { errEl.textContent = 'Email va parolni kiriting!'; errEl.style.display = 'block'; return; }
+  btn.disabled = true; btn.textContent = 'Kirilmoqda...';
+  try {
+    await auth.signInWithEmailAndPassword(email, pass);
+    showPage('page-admin');
+    loadAdminData();
+  } catch(e) {
+    errEl.textContent = ['auth/wrong-password','auth/user-not-found','auth/invalid-credential'].includes(e.code)
+      ? "Email yoki parol noto'g'ri!" : 'Xatolik: ' + e.message;
+    errEl.style.display = 'block';
+  } finally { btn.disabled = false; btn.textContent = 'Kirish'; }
+}
+
+async function adminLogout() {
+  try { await auth.signOut(); } catch(e) {}
+  showPage('page-landing');
+}
+
+/* ═══════════════════════════════════════════════
+   ADMIN — MA'LUMOT
+═══════════════════════════════════════════════ */
+let allData = [], filteredData = [], activeFilter = '';
+
+async function loadAdminData() {
+  if (!db) { showNoDb(); return; }
+  try {
+    const snap = await db.collection(COLL).orderBy('ts','desc').get();
+    allData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    filteredData = [...allData];
+    renderKPI(); renderCharts(); renderOpen(); renderTable();
+  } catch(e) {
+    document.getElementById('tc-load').innerHTML = '<div class="empty-blk">Xatolik: ' + e.message + '</div>';
+  }
+}
+
+function applyFilter() {
+  activeFilter = document.getElementById('main-filter').value;
+  const MAP = {
+    q2_1: 'Deyarli har kuni',
+    q2_2: 'Tez-tez (haftada 3-4 marta)',
+    q2_3: 'Bazida',
+    q2_4: 'Juda kamdan-kam'
+  };
+  filteredData = activeFilter ? allData.filter(r => r.q2 === MAP[activeFilter]) : [...allData];
+  document.getElementById('filter-count').textContent = activeFilter ? filteredData.length + ' ta javob' : '';
+  document.getElementById('admin-title').textContent  = activeFilter ? 'Filtrlangan natijalar' : 'Natijalar paneli';
+  renderKPI(); renderCharts(); renderOpen(); renderTable();
+}
+
+function resetFilter() {
+  document.getElementById('main-filter').value = '';
+  activeFilter = ''; filteredData = [...allData];
+  document.getElementById('filter-count').textContent = '';
+  document.getElementById('admin-title').textContent  = 'Natijalar paneli';
+  renderKPI(); renderCharts(); renderOpen(); renderTable();
+}
+
+function fmtDate(ts) {
+  if (!ts) return '—';
+  return new Date(ts).toLocaleDateString('uz-UZ', {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
+}
+
+/* ═══════════════════════════════════════════════
+   KPI
+═══════════════════════════════════════════════ */
+function renderKPI() {
+  const n = filteredData.length;
+  const today = new Date().toDateString();
+  document.getElementById('k-total').textContent = n;
+  document.getElementById('k-today').textContent =
+    filteredData.filter(r => r.ts && new Date(r.ts).toDateString() === today).length;
+  document.getElementById('k-online').textContent = n
+    ? Math.round(filteredData.filter(r => r.q2 === 'Deyarli har kuni').length / n * 100) + '%' : '0%';
+  document.getElementById('k-phone').textContent = n
+    ? Math.round(filteredData.filter(r => r.q10 === 'Yoq, ehtiyoj sezmayman').length / n * 100) + '%' : '0%';
+  document.getElementById('k-last').textContent = filteredData[0] ? fmtDate(filteredData[0].ts) : '—';
+}
+
+/* ═══════════════════════════════════════════════
+   CHART YORDAMCHILARI
+═══════════════════════════════════════════════ */
+const PAL = ['#16a34a','#22c55e','#4ade80','#2563eb','#7c3aed','#f97316','#0891b2','#ef4444','#fbbf24','#a78bfa'];
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function countField(field) {
+  const c = {};
+  filteredData.forEach(r => {
+    const v = String(r[field]||'').trim();
+    if (v) c[v] = (c[v]||0) + 1;
+  });
+  return c;
+}
+
+function makeBar(counts) {
+  const entries = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  if (!entries.length) return '<div style="color:var(--text3);font-size:13px;padding:12px;text-align:center">Ma\'lumot yo\'q</div>';
+  const total = entries.reduce((s,[,v]) => s+v, 0);
+  const max   = entries[0][1];
+  return entries.map(([k,v], i) => {
+    const pct  = total ? Math.round(v/total*100) : 0;
+    const barW = Math.round(v/max*100);
+    return '<div class="db-row">'
+      + '<div class="db-label" title="'+esc(k)+'">'+esc(k)+'</div>'
+      + '<div class="db-track"><div class="db-fill" style="width:'+barW+'%;background:'+PAL[i%PAL.length]+'"></div></div>'
+      + '<div class="db-stat">'+v+' ('+pct+'%)</div>'
+      + '</div>';
+  }).join('');
+}
+
+function makeDonut(counts) {
+  const entries = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  if (!entries.length) return '<div style="color:var(--text3);font-size:13px;padding:12px;text-align:center">Ma\'lumot yo\'q</div>';
+  const total = entries.reduce((s,[,v]) => s+v, 0);
+  const r = 50, cx = 70, cy = 70, circ = 2 * Math.PI * r;
+  let offset = 0;
+  const segs = entries.map(([label,val], i) => {
+    const dash = (val/total)*circ;
+    const s = { label, val, dash, offset, color: PAL[i%PAL.length] };
+    offset += dash; return s;
+  });
+  const circles = segs.map(s =>
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+s.color+'" stroke-width="22"'
+    +' stroke-dasharray="'+s.dash+' '+(circ-s.dash)+'"'
+    +' stroke-dashoffset="'+(-s.offset+circ*0.25)+'"'
+    +' style="transform:rotate(-90deg);transform-origin:center"/>'
+  ).join('');
+  const legend = segs.map(s =>
+    '<div class="donut-leg-row">'
+    +'<div class="donut-dot" style="background:'+s.color+'"></div>'
+    +'<span style="color:#374151">'+esc(s.label)+'</span>'
+    +'<span style="color:#9ca3af;margin-left:3px">'+s.val+' ('+Math.round(s.val/total*100)+'%)</span>'
+    +'</div>'
+  ).join('');
+  return '<div class="donut-wrap">'
+    +'<svg width="140" height="140" viewBox="0 0 140 140" style="flex-shrink:0">'
+    +'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="#f3f4f6" stroke-width="22"/>'
+    +circles
+    +'<text x="'+cx+'" y="'+(cy-6)+'" text-anchor="middle" font-size="22" font-weight="700" fill="#111827">'+total+'</text>'
+    +'<text x="'+cx+'" y="'+(cy+14)+'" text-anchor="middle" font-size="10" fill="#6b7280">javob</text>'
+    +'</svg>'
+    +'<div class="donut-legend">'+legend+'</div>'
+    +'</div>';
+}
+
+function dashCard(qnum, title, note, inner) {
+  return '<div class="dash-card">'
+    +'<div class="dash-card-hd">'
+    +'<span class="dash-qnum">'+qnum+'-savol</span>'
+    +'<span class="dash-qtitle">'+title+'</span>'
+    +'<span class="dash-qnote">'+note+'</span>'
+    +'</div>'+inner+'</div>';
+}
+
+function buildCard(qnum, title, type, field) {
+  const c     = countField(field);
+  const total = Object.values(c).reduce((s,v) => s+v, 0);
+  const inner = type === 'donut' ? makeDonut(c) : makeBar(c);
+  return dashCard(qnum, title, total+' javob', inner);
+}
+
+/* ═══════════════════════════════════════════════
+   DIAGRAMMALAR
+═══════════════════════════════════════════════ */
+function renderCharts() {
+  const el = document.getElementById('tc-body');
+  document.getElementById('tc-load').style.display = 'none';
+  el.style.display = 'block';
+  if (!filteredData.length) { el.innerHTML = '<div class="empty-blk">Hali javob yo\'q</div>'; return; }
+
+  let h = '';
+
+  h += '<div class="dash-stitle">🌅 Kundalik odatlar va nazorat</div>';
+  h += '<div class="dash-grid">';
+  h += buildCard(1, "Ertalabki birinchi ish", 'donut', 'q1');
+  h += buildCard(2, "Vaqt nazorati holati",   'bar',   'q2');
+  h += '</div>';
+
+  h += '<div class="dash-sdiv"></div><div class="dash-stitle">😟 Internet bo\'lmaganda his-tuyg\'ular va samaradorlik</div>';
+  h += '<div class="dash-grid">';
+  h += buildCard(3, "Internet bo'lmaganda his-tuyg'ular", 'bar', 'q3');
+  h += buildCard(4, "O'qish/ish samaradorligiga ta'sir",  'bar', 'q4');
+  h += '</div>';
+
+  h += '<div class="dash-sdiv"></div><div class="dash-stitle">😴 Uyqu va ijtimoiy munosabatlar</div>';
+  h += '<div class="dash-grid">';
+  h += buildCard(5, "Kechasi telefon va uyqu",          'bar', 'q5');
+  h += buildCard(6, "Oila/do'stlar tanbeh berishi",     'bar', 'q6');
+  h += '</div>';
+
+  h += '<div class="dash-sdiv"></div><div class="dash-stitle">🧠 Qochish va diqqat</div>';
+  h += '<div class="dash-grid">';
+  h += buildCard(7, 'Internet "boshpana" sifatida',    'bar', 'q7');
+  h += buildCard(8, "Muloqotda telefonga chalg'ish",   'bar', 'q8');
+  h += '</div>';
+
+  h += '<div class="dash-sdiv"></div><div class="dash-stitle">🔋 Mustaqillik va raqamli detoks</div>';
+  h += '<div class="dash-grid">';
+  h += buildCard(9,  "Telefonsiz yashash imkoni", 'bar',   'q9');
+  h += buildCard(10, "Raqamli detoks holati",     'donut', 'q10');
+  h += '</div>';
+
+  el.innerHTML = h;
+}
+
+/* ═══════════════════════════════════════════════
+   TAFSILOT
+═══════════════════════════════════════════════ */
+function renderOpen() {
+  const el = document.getElementById('to-body');
+  document.getElementById('to-load').style.display = 'none';
+  el.style.display = 'block';
+  const n = filteredData.length;
+  if (!n) { el.innerHTML = '<div class="empty-blk">Hali javob yo\'q</div>'; return; }
+
+  const items = [
+    { q:2,  t:"Vaqt nazorati holati" },
+    { q:3,  t:"Internet bo'lmaganda his-tuyg'ular" },
+    { q:7,  t:'Internet "boshpana" holati' },
+    { q:9,  t:"Telefonsiz yashash imkoni" },
+    { q:10, t:"Raqamli detoks holati" }
+  ];
+
+  let h = '';
+  items.forEach(({ q, t }) => {
+    const c   = countField('q'+q);
+    const tot = Object.values(c).reduce((s,v) => s+v, 0);
+    h += '<div class="rsec"><div class="rsec-title">'+q+'-savol: '+t
+      +'<span class="rbadge">'+tot+' javob</span></div><div class="olist">';
+    if (!tot) { h += '<div class="oi" style="color:var(--text3)">Ma\'lumot yo\'q</div>'; }
+    else Object.entries(c).sort((a,b) => b[1]-a[1]).forEach(([k,v]) => {
+      h += '<div class="oi"><b>'+esc(k)+'</b>'
+        +'<div class="oi-meta">'+v+' nafar &middot; '+Math.round(v/n*100)+'%</div></div>';
+    });
+    h += '</div></div>';
+  });
+  el.innerHTML = h;
+}
+
+/* ═══════════════════════════════════════════════
+   JADVAL
+═══════════════════════════════════════════════ */
+function renderTable() {
+  const el = document.getElementById('ta-body');
+  document.getElementById('ta-load').style.display = 'none';
+  el.style.display = 'block';
+  if (!filteredData.length) { el.innerHTML = '<div class="empty-blk">Hali javob yo\'q</div>'; return; }
+
+  function sh(v, n) {
+    n = n || 14;
+    const s = String(v || '—');
+    return esc(s.length > n ? s.slice(0,n) + '…' : s);
+  }
+
+  let h = '<div style="font-size:13px;color:var(--text2);margin-bottom:12px">Jami <b>'+filteredData.length+'</b> ta javob</div>'
+    + '<div class="tbl-wrap"><table><thead><tr>'
+    + '<th>#</th><th>Sana</th>'
+    + '<th>1.Odat</th><th>2.Nazorat</th>'
+    + '<th>3.His</th><th>4.Samaradorlik</th>'
+    + '<th>5.Uyqu</th><th>6.Tanbeh</th>'
+    + '<th>7.Boshpana</th><th>8.Diqqat</th>'
+    + '<th>9.Telefonsiz</th><th>10.Detoks</th>'
+    + '</tr></thead><tbody>';
+
+  filteredData.forEach((r, i) => {
+    h += '<tr>'
+      + '<td>'+(i+1)+'</td>'
+      + '<td>'+fmtDate(r.ts)+'</td>'
+      + '<td title="'+esc(r.q1||'')+'">'+sh(r.q1)+'</td>'
+      + '<td title="'+esc(r.q2||'')+'">'+sh(r.q2)+'</td>'
+      + '<td title="'+esc(r.q3||'')+'">'+sh(r.q3)+'</td>'
+      + '<td title="'+esc(r.q4||'')+'">'+sh(r.q4)+'</td>'
+      + '<td title="'+esc(r.q5||'')+'">'+sh(r.q5)+'</td>'
+      + '<td title="'+esc(r.q6||'')+'">'+sh(r.q6)+'</td>'
+      + '<td title="'+esc(r.q7||'')+'">'+sh(r.q7)+'</td>'
+      + '<td title="'+esc(r.q8||'')+'">'+sh(r.q8)+'</td>'
+      + '<td title="'+esc(r.q9||'')+'">'+sh(r.q9)+'</td>'
+      + '<td title="'+esc(r.q10||'')+'">'+sh(r.q10)+'</td>'
+      + '</tr>';
+  });
+  el.innerHTML = h + '</tbody></table></div>';
+}
+
+/* ═══════════════════════════════════════════════
+   TABLAR
+═══════════════════════════════════════════════ */
+function showTab(id) {
+  ['t-charts','t-open','t-all'].forEach((t,i) => {
+    document.getElementById(t).style.display = (t===id) ? 'block' : 'none';
+    document.querySelectorAll('.atab')[i].classList.toggle('active', t===id);
+  });
+  if (id === 't-open') renderOpen();
+}
+
+/* ═══════════════════════════════════════════════
+   EKSPORT
+═══════════════════════════════════════════════ */
+function exportExcel() {
+  if (!filteredData.length) { alert("Ma'lumot yo'q!"); return; }
+  const rows = filteredData.map((r, i) => ({
+    'No': i+1,
+    'Sana': r.ts ? new Date(r.ts).toLocaleString('uz-UZ') : '',
+    '1. Ertalabki birinchi ish':        r.q1  || '',
+    '2. Vaqt nazorati':                 r.q2  || '',
+    '3. Internet bolmaganda his':       r.q3  || '',
+    '4. Samaradorlikka tasir':          r.q4  || '',
+    '5. Uyqu va telefon':               r.q5  || '',
+    '6. Oila tanbeh berishi':           r.q6  || '',
+    '7. Internet boshpana sifatida':    r.q7  || '',
+    '8. Mulokotda chalgish':            r.q8  || '',
+    '9. Telefonsiz yashash imkoni':     r.q9  || '',
+    '10. Raqamli detoks':               r.q10 || ''
+  }));
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [4,20,28,24,26,24,26,24,26,26,26,24].map(w => ({wch:w}));
+  XLSX.utils.book_append_sheet(wb, ws, 'Raqamli qaramlik');
+  XLSX.writeFile(wb, 'raqamli-qaramlik-' + new Date().toISOString().slice(0,10) + '.xlsx');
+}
+
+function exportCSV() {
+  if (!filteredData.length) { alert("Ma'lumot yo'q!"); return; }
+  const hdr = ['#','Sana','1.Odat','2.Nazorat','3.His','4.Samaradorlik','5.Uyqu','6.Tanbeh','7.Boshpana','8.Diqqat','9.Telefonsiz','10.Detoks'];
+  const rows = filteredData.map((r,i) => [
+    i+1,
+    r.ts ? new Date(r.ts).toLocaleString('uz-UZ') : '',
+    r.q1||'', r.q2||'', r.q3||'', r.q4||'', r.q5||'',
+    r.q6||'', r.q7||'', r.q8||'', r.q9||'', r.q10||''
+  ]);
+  const csv = [hdr,...rows].map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'}));
+  a.download = 'raqamli-qaramlik-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+function showNoDb() {
+  ['tc-load','to-load','ta-load'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = '<div class="empty-blk">Firebase ulanmagan</div>';
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sport bo'yicha Ijtimoiy So'rovnoma</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f5f7fa;--white:#fff;--green:#16a34a;--green2:#22c55e;--green3:#dcfce7;--green4:#bbf7d0;--blue:#2563eb;--blue2:#eff6ff;--orange:#f97316;--orange2:#fff7ed;--purple:#7c3aed;--purple2:#ede9fe;--text:#0f172a;--text2:#475569;--text3:#94a3b8;--border:#e2e8f0;--border2:#f1f5f9;--red:#ef4444;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.06);--shadow2:0 2px 8px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.08);--radius:16px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.page{display:none;}.page.active{display:block;}
+.landing{min-height:100vh;display:flex;flex-direction:column;}
+.landing-nav{padding:18px 32px;display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1.5px solid var(--border);}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Unbounded',sans-serif;font-size:13px;font-weight:900;color:var(--green);}
+.nav-dot{width:30px;height:30px;background:var(--green);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.nav-admin{font-size:13px;font-weight:600;color:var(--text3);cursor:pointer;padding:9px 18px;border-radius:100px;border:1.5px solid var(--border);transition:all .2s;}
+.nav-admin:hover{border-color:var(--green);color:var(--green);background:var(--green3);}
+.landing-hero{flex:1;display:flex;align-items:center;justify-content:center;padding:56px 24px 80px;}
+.hero-inner{max-width:600px;width:100%;text-align:center;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--green3);border:1.5px solid var(--green4);border-radius:100px;padding:7px 20px;font-size:13px;font-weight:600;color:var(--green);margin-bottom:28px;}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:var(--green2);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-inner h1{font-family:'Unbounded',sans-serif;font-size:clamp(1.7rem,5vw,2.8rem);font-weight:900;line-height:1.18;color:var(--text);margin-bottom:18px;letter-spacing:-1.5px;}
+.hero-inner h1 .accent{color:var(--green);}
+.hero-inner p{color:var(--text2);font-size:16px;line-height:1.75;margin-bottom:36px;max-width:460px;margin-left:auto;margin-right:auto;}
+.hero-pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:40px;}
+.pill{display:flex;align-items:center;gap:7px;background:white;border:1.5px solid var(--border);border-radius:100px;padding:9px 20px;font-size:13px;font-weight:600;color:var(--text2);box-shadow:var(--shadow);}
+.btn-start{display:inline-flex;align-items:center;gap:10px;background:var(--green);color:white;font-size:16px;font-weight:700;padding:16px 42px;border-radius:100px;border:none;cursor:pointer;transition:all .25s;box-shadow:0 4px 20px rgba(22,163,74,.3);font-family:'Plus Jakarta Sans',sans-serif;}
+.btn-start:hover{background:#15803d;transform:translateY(-2px);}
+.hero-cards{margin-top:52px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;}
+.hc{background:white;border:1.5px solid var(--border);border-radius:14px;padding:18px 22px;text-align:left;box-shadow:var(--shadow);min-width:130px;}
+.hc-icon{font-size:22px;margin-bottom:10px;}
+.hc-val{font-family:'Unbounded',sans-serif;font-size:24px;font-weight:900;color:var(--green);line-height:1;}
+.hc-lbl{font-size:12px;color:var(--text3);margin-top:5px;font-weight:500;}
+.survey-page{min-height:100vh;background:var(--bg);}
+.survey-header{background:white;border-bottom:1.5px solid var(--border);padding:14px 24px;position:sticky;top:0;z-index:20;box-shadow:0 1px 8px rgba(0,0,0,.04);}
+.sh-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:16px;}
+.sh-logo{font-family:'Unbounded',sans-serif;font-size:12px;font-weight:900;color:var(--green);white-space:nowrap;}
+.sh-prog{flex:1;}
+.sh-top{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px;}
+.sh-top .sc{color:var(--green);}
+.sh-top .sp{color:var(--text3);}
+.sh-track{height:6px;background:var(--border2);border-radius:100px;overflow:hidden;}
+.sh-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:100px;transition:width .45s cubic-bezier(.4,0,.2,1);}
+.survey-body{max-width:720px;margin:0 auto;padding:32px 20px 64px;}
+.qc{background:white;border:1.5px solid var(--border);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);animation:fadeUp .35s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.qtag-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.qstep{font-family:'Unbounded',sans-serif;font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;}
+.qchip{font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;}
+.ch-h{background:var(--blue2);color:var(--blue);}
+.ch-s{background:var(--green3);color:var(--green);}
+.ch-i{background:var(--orange2);color:var(--orange);}
+.ch-p{background:var(--purple2);color:var(--purple);}
+.qtitle{font-size:17px;font-weight:700;color:var(--text);line-height:1.5;margin-bottom:20px;}
+.qhint{font-size:13px;color:var(--text3);font-weight:500;margin-top:5px;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opts.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.opt{display:flex;align-items:center;gap:13px;padding:13px 16px;border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:all .15s;background:var(--bg);}
+.opt:hover{border-color:#86efac;background:#f0fdf4;}
+.opt.sel{border-color:var(--green);background:var(--green3);}
+.opt input{display:none;}
+.oc{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;position:relative;transition:all .15s;background:white;}
+.opt.sel .oc{border-color:var(--green);background:var(--green);}
+.oc::after{content:'';position:absolute;inset:4px;border-radius:50%;background:white;opacity:0;transition:opacity .15s;}
+.opt.sel .oc::after{opacity:1;}
+.os{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;background:white;}
+.opt.sel .os{border-color:var(--green);background:var(--green);}
+.os svg{width:11px;height:11px;opacity:0;transition:opacity .15s;}
+.opt.sel .os svg{opacity:1;}
+.onum{font-size:11px;font-weight:700;color:var(--text3);min-width:16px;}
+.opt.sel .onum{color:var(--green);}
+.otxt{font-size:14px;font-weight:500;color:var(--text);line-height:1.4;}
+.qnav{display:flex;gap:10px;margin-top:24px;}
+.btn-bk{background:white;border:1.5px solid var(--border);color:var(--text2);font-size:14px;font-weight:600;padding:12px 22px;border-radius:100px;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;}
+.btn-bk:hover{border-color:var(--text3);}
+.btn-nxt{flex:1;background:var(--green);color:white;font-size:14px;font-weight:700;padding:12px 24px;border-radius:100px;border:none;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(22,163,74,.25);font-family:'Plus Jakarta Sans',sans-serif;}
+.btn-nxt:hover{background:#15803d;}
+.btn-nxt:disabled{opacity:.5;cursor:not-allowed;}
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);background:white;border:1.5px solid var(--green4);border-radius:100px;padding:10px 24px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--green);box-shadow:0 4px 24px rgba(22,163,74,.2);z-index:999;opacity:0;transition:all .4s cubic-bezier(.4,0,.2,1);pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:998;}
+.cert-page{min-height:100vh;background:linear-gradient(135deg,#f0fdf4,#dcfce7 50%,#f0f9ff);display:flex;align-items:center;justify-content:center;padding:32px 20px;}
+.cert-wrap{max-width:700px;width:100%;animation:certIn .8s cubic-bezier(.4,0,.2,1) both;}
+@keyframes certIn{from{opacity:0;transform:scale(.9) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.cert-input-card{background:white;border-radius:24px;padding:44px 32px;text-align:center;box-shadow:var(--shadow2);}
+.cert-input-card .big-icon{font-size:56px;margin-bottom:16px;}
+.cert-input-card h3{font-family:'Unbounded',sans-serif;font-size:20px;font-weight:900;margin-bottom:10px;}
+.cert-input-card p{color:var(--text2);font-size:15px;margin-bottom:28px;line-height:1.6;}
+.name-input{width:100%;max-width:380px;border:2px solid var(--border);border-radius:12px;padding:14px 16px;font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;color:var(--text);outline:none;transition:border-color .2s;text-align:center;letter-spacing:.5px;}
+.name-input:focus{border-color:var(--green);}
+.btn-cert{background:var(--green);color:white;font-size:15px;font-weight:700;padding:14px 36px;border-radius:100px;border:none;cursor:pointer;margin-top:18px;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 4px 18px rgba(22,163,74,.3);transition:all .2s;display:inline-flex;align-items:center;gap:8px;}
+.btn-cert:hover{background:#15803d;transform:translateY(-1px);}
+.skip-link{display:block;margin-top:16px;font-size:13px;color:var(--text3);cursor:pointer;}
+.skip-link:hover{color:var(--text);}
+.cert-preview{background:white;border-radius:16px;overflow:hidden;box-shadow:var(--shadow2);margin-bottom:18px;}
+.cert-preview canvas{display:block;width:100%;height:auto;}
+.cert-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn-download{display:flex;align-items:center;gap:8px;background:var(--green);color:white;font-size:14px;font-weight:700;padding:13px 28px;border-radius:100px;border:none;cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(22,163,74,.3);font-family:'Plus Jakarta Sans',sans-serif;}
+.btn-download:hover{background:#15803d;transform:translateY(-1px);}
+.btn-home2{display:flex;align-items:center;gap:8px;background:white;color:var(--text2);font-size:14px;font-weight:600;padding:13px 24px;border-radius:100px;border:1.5px solid var(--border);cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;}
+.btn-home2:hover{border-color:var(--text3);}
+.al-pg{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;background:var(--bg);}
+.al-card{background:white;border:1.5px solid var(--border);border-radius:24px;padding:40px;max-width:400px;width:100%;box-shadow:var(--shadow2);}
+.al-icon{width:52px;height:52px;background:var(--green3);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:20px;}
+.al-card h2{font-family:'Unbounded',sans-serif;font-size:1.2rem;font-weight:900;margin-bottom:6px;}
+.al-sub{color:var(--text3);font-size:13px;margin-bottom:28px;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:7px;}
+.fg input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .2s;background:var(--bg);}
+.fg input:focus{border-color:var(--green);background:white;}
+.err{color:var(--red);font-size:13px;font-weight:500;margin-top:8px;display:none;}
+.btn-login{width:100%;background:var(--green);color:white;border:none;border-radius:10px;padding:14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px;transition:all .2s;}
+.btn-login:hover{background:#15803d;}
+.btn-login:disabled{opacity:.5;cursor:not-allowed;}
+.al-back{display:block;text-align:center;margin-top:16px;color:var(--text3);font-size:13px;cursor:pointer;}
+.admin-pg{min-height:100vh;background:var(--bg);}
+.atopbar{background:white;border-bottom:1.5px solid var(--border);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:30;}
+.atl{display:flex;align-items:center;gap:12px;}
+.atlogo{font-family:'Unbounded',sans-serif;font-size:13px;font-weight:900;color:var(--green);}
+.atdiv{width:1px;height:20px;background:var(--border);}
+.attitle{font-size:14px;font-weight:600;color:var(--text2);}
+.atr{display:flex;gap:8px;}
+.tbtn{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:white;color:var(--text2);transition:all .2s;}
+.tbtn.g{background:var(--green3);border-color:var(--green4);color:var(--green);}
+.tbtn.r{color:var(--red);border-color:#fecaca;}
+.tbtn.r:hover{background:#fef2f2;}
+.acontent{max-width:1200px;margin:0 auto;padding:28px 24px;}
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px;}
+.kpi{background:white;border:1.5px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);}
+.kpi-lbl{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;}
+.kpi-val{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:900;color:var(--green);}
+.kpi-val.sm{font-size:14px;color:var(--text);font-weight:600;padding-top:4px;}
+.filter-bar{background:white;border:1.5px solid var(--border);border-radius:14px;padding:16px 20px;margin-bottom:20px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.filter-label{font-size:13px;font-weight:700;color:var(--text2);white-space:nowrap;}
+.filter-select{border:1.5px solid var(--border);border-radius:10px;padding:9px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--text);background:var(--bg);outline:none;cursor:pointer;min-width:220px;transition:border-color .2s;}
+.filter-select:focus{border-color:var(--green);}
+.filter-badge{background:var(--green3);color:var(--green);font-size:12px;font-weight:700;padding:4px 12px;border-radius:100px;}
+.filter-reset{background:none;border:1.5px solid var(--border);color:var(--text3);font-size:12px;font-weight:600;padding:7px 16px;border-radius:100px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;}
+.filter-reset:hover{border-color:var(--red);color:var(--red);}
+.tabs-row{display:flex;gap:4px;background:white;padding:5px;border-radius:12px;border:1.5px solid var(--border);width:fit-content;margin-bottom:24px;box-shadow:var(--shadow);}
+.atab{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;color:var(--text3);transition:all .2s;border:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif;}
+.atab.active{background:var(--green);color:white;box-shadow:0 2px 8px rgba(22,163,74,.25);}
+.rsec{background:white;border:1.5px solid var(--border);border-radius:14px;padding:22px;margin-bottom:14px;box-shadow:var(--shadow);}
+.rsec-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.rbadge{background:var(--green3);color:var(--green);font-size:11px;font-weight:600;padding:3px 10px;border-radius:100px;}
+.brow{margin-bottom:11px;}
+.btop{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;}
+.btop .bl{color:var(--text2);flex:1;}
+.btop .bp{color:var(--green);font-weight:700;min-width:60px;text-align:right;}
+.btrk{height:8px;background:var(--border2);border-radius:100px;overflow:hidden;}
+.bfil{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:100px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+.olist{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow-y:auto;}
+.oi{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--text2);line-height:1.55;}
+.oi-meta{font-size:11px;color:var(--text3);margin-top:5px;}
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{background:var(--bg);padding:9px 12px;text-align:left;font-weight:700;color:var(--text3);font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1.5px solid var(--border);}
+tbody td{padding:10px 12px;color:var(--text);border-bottom:1px solid var(--border2);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+tbody tr:hover td{background:#fafafa;}
+.stitle{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin:20px 0 12px;}
+.sdiv{height:1.5px;background:var(--border);margin:20px 0;}
+.loading-blk{text-align:center;padding:48px 20px;color:var(--text3);font-size:14px;}
+.spin{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 12px;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty-blk{text-align:center;padding:48px;color:var(--text3);}
+.district-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:20px;}
+.dc{background:white;border:1.5px solid var(--border);border-radius:12px;padding:16px;box-shadow:var(--shadow);cursor:pointer;transition:all .2s;}
+.dc:hover,.dc.active-d{border-color:var(--green);background:var(--green3);}
+.dc-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;}
+.dc-count{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:900;color:var(--green);}
+.dc-lbl{font-size:11px;color:var(--text3);}
+.dc-bar{margin-top:8px;height:4px;background:var(--border2);border-radius:100px;overflow:hidden;}
+.dc-bar-fill{height:100%;background:var(--green);border-radius:100px;}
+@media(max-width:900px){.kpi-row{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:600px){.kpi-row{grid-template-columns:1fr 1fr;}.opts.g2{grid-template-columns:1fr;}.acontent{padding:16px 12px;}.atopbar{padding:0 14px;}.hero-cards{display:none;}.landing-nav{padding:14px 18px;}.filter-bar{flex-direction:column;align-items:flex-start;}}
+
+.boshqa-wrap{display:none;margin-top:10px;animation:fadeUp .3s ease both;}
+.boshqa-wrap.show{display:block;}
+.boshqa-ta{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:var(--text);background:var(--bg);resize:none;min-height:70px;outline:none;transition:border-color .2s;}
+.boshqa-ta:focus{border-color:var(--green);background:white;}
+.boshqa-ta::placeholder{color:var(--text3);}
+
+/* ── DASHBOARD CHARTS ── */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.dash-grid.full{grid-template-columns:1fr;}
+.dash-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow);}
+.dash-card-hd{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.dash-qnum{background:#EFF6FF;color:#2563EB;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;flex-shrink:0;}
+.dash-qtitle{font-size:14px;font-weight:600;color:var(--text);flex:1;}
+.dash-qnote{font-size:11px;color:var(--text3);white-space:nowrap;}
+.db-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.db-label{font-size:12px;color:#6b7280;min-width:145px;max-width:145px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;}
+.db-track{flex:1;background:#f3f4f6;border-radius:4px;height:22px;overflow:hidden;}
+.db-fill{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+.db-stat{font-size:12px;font-weight:600;color:#374151;min-width:72px;white-space:nowrap;}
+.donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.donut-legend{display:flex;flex-direction:column;gap:6px;}
+.donut-leg-row{display:flex;align-items:center;gap:7px;font-size:12px;}
+.donut-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.dash-stitle{font-family:'Unbounded',sans-serif;font-size:11px;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin:22px 0 12px;}
+.dash-sdiv{height:1.5px;background:var(--border);margin:20px 0;}
+.dash-warn{background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:14px 18px;margin-bottom:20px;display:flex;gap:12px;align-items:flex-start;}
+.dash-warn-title{font-weight:600;color:#92400E;font-size:13px;margin-bottom:4px;}
+.dash-warn-body{font-size:12px;color:#78350F;line-height:1.6;}
+@media(max-width:680px){.dash-grid{grid-template-columns:1fr;}.db-label{min-width:100px;max-width:100px;}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+<canvas id="confetti-canvas" style="display:none"></canvas>
+
+<!-- LANDING -->
+<div class="page active" id="page-landing">
+<div class="landing">
+  <nav class="landing-nav">
+    <div class="nav-logo"><div class="nav-dot">&#127942;</div>SPORT SO'ROVNOMA</div>
+    <div class="nav-admin" onclick="showPage('page-admin-login')">&#128274; Admin panel</div>
+  </nav>
+  <div class="landing-hero"><div class="hero-inner">
+    <div class="hero-badge"><div class="badge-dot"></div>Surxondaryo viloyati &middot; 2026</div>
+    <h1>Sport bo'yicha<br><span class="accent">Ijtimoiy So'rovnoma</span></h1>
+    <p>Hududingizdagi sport infratuzilmasini rivojlantirish uchun sizning fikringiz muhim. So'rovnoma anonim va rasmiy.</p>
+    <div class="hero-pills">
+      <div class="pill">&#128203; 12 ta savol</div>
+      <div class="pill">&#9201; ~4 daqiqa</div>
+      <div class="pill">&#128274; Anonim</div>
+    </div>
+    <button class="btn-start" onclick="startSurvey()">So'rovnomani boshlash &#8594;</button>
+    <div class="hero-cards">
+      <div class="hc"><div class="hc-icon">&#128506;</div><div class="hc-val">14</div><div class="hc-lbl">Tuman</div></div>
+      <div class="hc"><div class="hc-icon">&#9917;</div><div class="hc-val">10</div><div class="hc-lbl">Sport turi</div></div>
+      <div class="hc"><div class="hc-icon">&#128202;</div><div class="hc-val" id="hero-count">&#8212;</div><div class="hc-lbl">Qatnashuvchi</div></div>
+    </div>
+  </div></div>
+</div></div>
+
+<!-- SURVEY -->
+<div class="page" id="page-survey">
+<div class="survey-page">
+  <div class="survey-header"><div class="sh-inner">
+    <div class="sh-logo">&#127942; SPORT</div>
+    <div class="sh-prog">
+      <div class="sh-top"><span id="prog-txt" class="sc">Savol 1/12</span><span id="prog-pct" class="sp">0%</span></div>
+      <div class="sh-track"><div class="sh-fill" id="sh-fill" style="width:0%"></div></div>
+    </div>
+  </div></div>
+  <div class="survey-body">
+    <div class="qc" id="q1" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 1/12</span><span class="qchip ch-h">Hudud</span></div>
+      <div class="qtitle">Hududingizni tanlang</div>
+      <div class="opts g2" id="q1-opts"></div>
+    </div>
+    <div class="qc" id="q2" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 2/12</span><span class="qchip ch-p">Demografik</span></div>
+      <div class="qtitle">Jinsingizni belgilang</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q2" value="Ayol"><div class="oc"></div><span class="onum">1</span><span class="otxt">Ayol</span></label>
+        <label class="opt"><input type="radio" name="q2" value="Erkak"><div class="oc"></div><span class="onum">2</span><span class="otxt">Erkak</span></label>
+      </div>
+    </div>
+    <div class="qc" id="q3" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 3/12</span><span class="qchip ch-p">Demografik</span></div>
+      <div class="qtitle">Yoshingizni belgilang</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q3" value="15 yoshgacha"><div class="oc"></div><span class="onum">1</span><span class="otxt">15 yoshgacha</span></label>
+        <label class="opt"><input type="radio" name="q3" value="16-30 yosh"><div class="oc"></div><span class="onum">2</span><span class="otxt">16&ndash;30 yosh</span></label>
+        <label class="opt"><input type="radio" name="q3" value="31-64 yosh"><div class="oc"></div><span class="onum">3</span><span class="otxt">31&ndash;64 yosh</span></label>
+        <label class="opt"><input type="radio" name="q3" value="64 yoshdan yuqori"><div class="oc"></div><span class="onum">4</span><span class="otxt">64 yoshdan yuqori</span></label>
+      </div>
+    </div>
+    <div class="qc" id="q4" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 4/12</span><span class="qchip ch-s">Sport</span></div>
+      <div class="qtitle">Sportga qiziqasizmi?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q4" value="Ha"><div class="oc"></div><span class="onum">1</span><span class="otxt">Ha</span></label>
+        <label class="opt"><input type="radio" name="q4" value="Yo'q"><div class="oc"></div><span class="onum">2</span><span class="otxt">Yo'q</span></label>
+      </div>
+    </div>
+    <div class="qc" id="q5" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 5/12</span><span class="qchip ch-s">Sport</span></div>
+      <div class="qtitle">Hududingizda yoshlar o'rtasida sog'lom turmush tarzi darajasini qanday baholaysiz?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q5" value="Juda yaxshi"><div class="oc"></div><span class="onum">1</span><span class="otxt">Juda yaxshi</span></label>
+        <label class="opt"><input type="radio" name="q5" value="Yaxshi"><div class="oc"></div><span class="onum">2</span><span class="otxt">Yaxshi</span></label>
+        <label class="opt"><input type="radio" name="q5" value="O'rtacha"><div class="oc"></div><span class="onum">3</span><span class="otxt">O'rtacha</span></label>
+        <label class="opt"><input type="radio" name="q5" value="Past"><div class="oc"></div><span class="onum">4</span><span class="otxt">Past</span></label>
+        <label class="opt"><input type="radio" name="q5" value="Juda past"><div class="oc"></div><span class="onum">5</span><span class="otxt">Juda past</span></label>
+      </div>
+    </div>
+    <div class="qc" id="q6" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 6/12</span><span class="qchip ch-i">Infratuzilma</span></div>
+      <div class="qtitle">Mahallangizda sport majmuasi mavjudmi?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q6" value="Ha"><div class="oc"></div><span class="onum">1</span><span class="otxt">Ha</span></label>
+        <label class="opt"><input type="radio" name="q6" value="Yo'q"><div class="oc"></div><span class="onum">2</span><span class="otxt">Yo'q</span></label>
+      </div>
+    </div>
+    <div class="qc" id="q7" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 7/12</span><span class="qchip ch-s">Sport turlari</span></div>
+      <div class="qtitle">Mahallangiz sport majmualari mavjud bo'lsa, sportning qaysi turlari bor?<div class="qhint">Bir nechta tanlash mumkin</div></div>
+      <div class="opts g2" id="q7-opts"></div>
+    <div class="boshqa-wrap" id="q7-boshqa"><textarea class="boshqa-ta" id="q7-boshqa-text" placeholder="Boshqa sport turini yozing..."></textarea></div>
+    </div>
+    <div class="qc" id="q8" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 8/12</span><span class="qchip ch-s">Murabbiylar</span></div>
+      <div class="qtitle">Sport murabbiylarining kasbiy malakasi va mashg'ulot o'tkazish sifati sizni qoniqtiradimi?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q8" value="Ha, to'liq qoniqtiradi"><div class="oc"></div><span class="onum">1</span><span class="otxt">Ha, to'liq qoniqtiradi</span></label>
+        <label class="opt"><input type="radio" name="q8" value="Qisman qoniqtiradi"><div class="oc"></div><span class="onum">2</span><span class="otxt">Qisman qoniqtiradi</span></label>
+        <label class="opt"><input type="radio" name="q8" value="Qoniqtirmaydi"><div class="oc"></div><span class="onum">3</span><span class="otxt">Qoniqtirmaydi</span></label>
+        <label class="opt"><input type="radio" name="q8" value="Fikr bildirish qiyin"><div class="oc"></div><span class="onum">4</span><span class="otxt">Fikr bildirish qiyin</span></label>
+      </div>
+    </div>
+    <div class="qc" id="q9" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 9/12</span><span class="qchip ch-s">Sport</span></div>
+      <div class="qtitle">Sport bilan muntazam shug'ullanasizmi?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q9" value="Ha"><div class="oc"></div><span class="onum">1</span><span class="otxt">Ha</span></label>
+        <label class="opt"><input type="radio" name="q9" value="Yo'q"><div class="oc"></div><span class="onum">2</span><span class="otxt">Yo'q</span></label>
+      </div>
+    </div>
+    <div class="qc" id="q10" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 10/12</span><span class="qchip ch-i">To'sqinliklar</span></div>
+      <div class="qtitle">Sport bilan doimiy shug'ullanishingizga eng ko'p nima to'sqinlik qiladi?</div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="q10" value="Vaqtim yetmaydi"><div class="oc"></div><span class="onum">1</span><span class="otxt">Vaqtim yetmaydi</span></label>
+        <label class="opt"><input type="radio" name="q10" value="Qiziqish yoki motivatsiya yo'q"><div class="oc"></div><span class="onum">2</span><span class="otxt">Qiziqish yoki motivatsiya yo'q</span></label>
+        <label class="opt"><input type="radio" name="q10" value="Yaqin hududda mos sport yo'nalishi yo'q"><div class="oc"></div><span class="onum">3</span><span class="otxt">Yaqin hududda mos sport yo'nalishi yo'q</span></label>
+        <label class="opt"><input type="radio" name="q10" value="Sport inshootlari yetarli emas"><div class="oc"></div><span class="onum">4</span><span class="otxt">Sport inshootlari/majmualar yetarli emas</span></label>
+        <label class="opt"><input type="radio" name="q10" value="Hech qanday to'sqinlik yo'q"><div class="oc"></div><span class="onum">5</span><span class="otxt">Hech qanday to'sqinlik yo'q, dangasaman</span></label>
+        <label class="opt"><input type="radio" name="q10" value="Boshqa"><div class="oc"></div><span class="onum">6</span><span class="otxt">Boshqa</span></label>
+      <div class="boshqa-wrap" id="q10-boshqa"><textarea class="boshqa-ta" id="q10-boshqa-text" placeholder="To'sqinlikni yozing..."></textarea></div>
+      </div>
+    </div>
+    <div class="qc" id="q11" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 11/12</span><span class="qchip ch-s">Taklif</span></div>
+      <div class="qtitle">Mahallangizda qaysi qo'shimcha sport to'garaklari tashkil etilishini istardingiz?<div class="qhint">Bir nechta tanlash mumkin</div></div>
+      <div class="opts g2" id="q11-opts"></div>
+    <div class="boshqa-wrap" id="q11-boshqa"><textarea class="boshqa-ta" id="q11-boshqa-text" placeholder="Boshqa to'garakni yozing..."></textarea></div>
+    </div>
+    <div class="qc" id="q12" style="display:none">
+      <div class="qtag-row"><span class="qstep">SAVOL 12/12</span><span class="qchip ch-i">Takliflar</span></div>
+      <div class="qtitle">Mahallangizda sog'lom turmush tarzini shakllantirish va sportga qiziqishni oshirish uchun nimalar zarur?<div class="qhint">Bir nechta tanlash mumkin</div></div>
+      <div class="opts" id="q12-opts"></div>
+    <div class="boshqa-wrap" id="q12-boshqa"><textarea class="boshqa-ta" id="q12-boshqa-text" placeholder="Boshqa taklif yozing..."></textarea></div>
+    </div>
+    <div class="qnav">
+      <button class="btn-bk" id="btn-back" onclick="prevQ()" style="display:none">&#8592; Orqaga</button>
+      <button class="btn-nxt" id="btn-next" onclick="nextQ()">Davom etish &#8594;</button>
+    </div>
+  </div>
+</div></div>
+
+<!-- CERTIFICATE -->
+<div class="page" id="page-success">
+<div class="cert-page"><div class="cert-wrap">
+  <div id="cert-input-step" class="cert-input-card">
+    <div class="big-icon">&#127881;</div>
+    <h3>Tabriklaymiz!</h3>
+    <p>Javoblaringiz muvaffaqiyatli saqlandi.<br>Sertifikat olish uchun ism va familiyangizni kiriting:</p>
+    <input class="name-input" id="cert-name" placeholder="ISM FAMILIYA" maxlength="50"
+      onkeydown="if(event.key==='Enter')genCert()" oninput="this.value=this.value.toUpperCase()">
+    <br>
+    <button class="btn-cert" onclick="genCert()">&#127885; Sertifikat olish</button>
+    <a class="skip-link" onclick="showPage('page-landing')">Sertifikatsiz davom etish &#8594;</a>
+  </div>
+  <div id="cert-show-step" style="display:none">
+    <div class="cert-preview"><canvas id="cert-canvas"></canvas></div>
+    <div class="cert-actions">
+      <button class="btn-download" onclick="downloadCert()">&#8595; Sertifikatni yuklash</button>
+      <button class="btn-home2" onclick="showPage('page-landing')">&#8592; Bosh sahifa</button>
+    </div>
+  </div>
+</div></div></div>
+
+<!-- ADMIN LOGIN -->
+<div class="page" id="page-admin-login">
+<div class="al-pg"><div class="al-card">
+  <div class="al-icon">&#128274;</div>
+  <h2>Admin Panel</h2>
+  <div class="al-sub">Firebase email va parol bilan kiring</div>
+  <div class="fg"><label>Email</label><input type="email" id="al-email" placeholder="admin@sorovnoma.uz"></div>
+  <div class="fg"><label>Parol</label><input type="password" id="al-pass" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+  <div class="err" id="al-err">Email yoki parol noto'g'ri!</div>
+  <button class="btn-login" id="al-btn" onclick="adminLogin()">Kirish</button>
+  <a class="al-back" onclick="showPage('page-landing')">&#8592; Orqaga qaytish</a>
+</div></div></div>
+
+<!-- ADMIN PANEL -->
+<div class="page" id="page-admin">
+<div class="admin-pg">
+  <div class="atopbar">
+    <div class="atl">
+      <div class="atlogo">&#127942; SPORT</div>
+      <div class="atdiv"></div>
+      <div class="attitle" id="admin-title">Natijalar paneli</div>
+    </div>
+    <div class="atr">
+      <button class="tbtn g" onclick="exportExcel()">&#128229; Excel</button>
+      <button class="tbtn g" onclick="exportCSV()">&#8595; CSV</button>
+      <button class="tbtn" onclick="loadAdminData()">&#8635; Yangilash</button>
+      <button class="tbtn r" onclick="adminLogout()">Chiqish</button>
+    </div>
+  </div>
+  <div class="acontent">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-lbl">Jami javoblar</div><div class="kpi-val" id="k-total">&#8212;</div></div>
+      <div class="kpi"><div class="kpi-lbl">Bugun</div><div class="kpi-val" id="k-today">&#8212;</div></div>
+      <div class="kpi"><div class="kpi-lbl">Sportga qiziqadi</div><div class="kpi-val" id="k-sport">&#8212;</div></div>
+      <div class="kpi"><div class="kpi-lbl">Majmua bor</div><div class="kpi-val" id="k-majmua">&#8212;</div></div>
+      <div class="kpi"><div class="kpi-lbl">Oxirgi javob</div><div class="kpi-val sm" id="k-last">&#8212;</div></div>
+    </div>
+    <div class="filter-bar">
+      <span class="filter-label">&#128506; Tuman bo'yicha filtr:</span>
+      <select class="filter-select" id="district-filter" onchange="applyFilter()">
+        <option value="">&#8212; Barcha tumanlar &#8212;</option>
+      </select>
+      <span class="filter-badge" id="filter-count"></span>
+      <button class="filter-reset" onclick="resetFilter()">&#10005; Tozalash</button>
+    </div>
+    <div class="tabs-row">
+      <button class="atab active" onclick="showTab('t-charts')">&#128202; Diagrammalar</button>
+      <button class="atab" onclick="showTab('t-districts')">&#128506; Tumanlar</button>
+      <button class="atab" onclick="showTab('t-open')">&#128172; Ochiq javoblar</button>
+      <button class="atab" onclick="showTab('t-all')">&#128203; Barcha javoblar</button>
+    </div>
+    <div id="t-charts"><div id="tc-load" class="loading-blk"><div class="spin"></div>Yuklanmoqda...</div><div id="tc-body" style="display:none"></div></div>
+    <div id="t-districts" style="display:none"><div id="td-body"></div></div>
+    <div id="t-open" style="display:none"><div id="to-load" class="loading-blk"><div class="spin"></div>Yuklanmoqda...</div><div id="to-body" style="display:none"></div></div>
+    <div id="t-all" style="display:none"><div id="ta-load" class="loading-blk"><div class="spin"></div>Yuklanmoqda...</div><div id="ta-body" style="display:none"></div></div>
+  </div>
+</div></div>
+
+<script>
+const firebaseConfig={apiKey:"AIzaSyANfO51nEQpoVsFWCHNPK2PCb6L2C8t1i8",authDomain:"sport-d9746.firebaseapp.com",projectId:"sport-d9746",storageBucket:"sport-d9746.firebasestorage.app",messagingSenderId:"271828550437",appId:"1:271828550437:web:07fd58eb6942bd7b1450cc"};
+const COLL="sport_sorovnoma";
+let db,auth;
+try{firebase.initializeApp(firebaseConfig);db=firebase.firestore();auth=firebase.auth();
+auth.onAuthStateChanged(u=>{if(u&&document.getElementById('page-admin-login').classList.contains('active')){showPage('page-admin');loadAdminData();}});
+db.collection(COLL).get().then(s=>{document.getElementById('hero-count').textContent=s.size;}).catch(()=>{});}catch(e){}
+
+const DISTRICTS=["Angor tumani","Bandixon tumani","Boysun tumani","Denov tumani","Jarqo'rg'on tumani","Muzrabot tumani","Oltinsoy tumani","Qumqo'rg'on tumani","Sariosiyo tumani","Termiz tumani","Uzun tumani","Sherobod tumani","Sho'rchi tumani","Qiziriq tumani","Termiz shahri"];
+const SPORT_TYPES=["Futbol","Voleybol","Basketbol","Kurash","Boks","Shaxmat/shashka","Gimnastika","Tennis","Boshqa","Sport majmuasi mavjud emas"];
+const NEW_CIRCLES=["Karate","Futbol","Boks","Taekvondo","Tennis","Yugurish","Kurash","Gimnastika","Dzyudo","Boshqa"];
+const ZARUR=["Yangi sport majmualari","Arzon yoki bepul to'garaklar","Malakali murabbiylar","Musobaqalar va turnirlar","Reklama va targ'ibot","Boshqa"];
+const TOTAL=12;
+const CHK='<svg viewBox="0 0 12 12" fill="none"><polyline points="1.5,6 4.5,9 10.5,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function buildOpts(cid,items,name,isChk){
+  const c=document.getElementById(cid);
+  items.forEach((item,i)=>{
+    const l=document.createElement('label');l.className='opt';
+    const mk=isChk?`<div class="os">${CHK}</div>`:'<div class="oc"></div>';
+    l.innerHTML=`<input type="${isChk?'checkbox':'radio'}" name="${name}" value="${item}">${mk}<span class="onum">${i+1}</span><span class="otxt">${item}</span>`;
+    c.appendChild(l);
+  });
+}
+buildOpts('q1-opts',DISTRICTS,'q1',false);
+buildOpts('q7-opts',SPORT_TYPES,'q7',true);
+buildOpts('q11-opts',NEW_CIRCLES,'q11',true);
+buildOpts('q12-opts',ZARUR,'q12',true);
+
+const dsel=document.getElementById('district-filter');
+DISTRICTS.forEach(d=>{const o=document.createElement('option');o.value=d;o.textContent=d;dsel.appendChild(o);});
+
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+
+let curQ=1;const ans={};
+function startSurvey(){
+  if(localStorage.getItem('sport_done')==='1'){alert("Siz allaqachon so'rovnomada qatnashgansiz. Rahmat!");return;}
+  curQ=1;Object.keys(ans).forEach(k=>delete ans[k]);
+  document.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(i=>i.checked=false);
+  document.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+  showPage('page-survey');renderQ();
+}
+function renderQ(){
+  for(let i=1;i<=TOTAL;i++){const e=document.getElementById('q'+i);if(e)e.style.display=i===curQ?'block':'none';}
+  const pct=Math.round(((curQ-1)/TOTAL)*100);
+  document.getElementById('sh-fill').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent=`Savol ${curQ}/${TOTAL}`;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('btn-back').style.display=curQ>1?'flex':'none';
+  document.getElementById('btn-next').textContent=curQ===TOTAL?'Yuborish \u2713':'Davom etish \u2192';
+}
+function getAns(){
+  if([7,11,12].includes(curQ)){
+    const v=[...document.querySelectorAll(`input[name="q${curQ}"]:checked`)].map(c=>c.value);
+    if(!v.length){alert("Kamida bitta tanlang!");return null;}
+    // If Boshqa selected, append text
+    const taMap={7:'q7-boshqa-text',11:'q11-boshqa-text',12:'q12-boshqa-text'};
+    if(v.includes('Boshqa')){
+      const txt=document.getElementById(taMap[curQ]).value.trim();
+      if(txt){const idx=v.indexOf('Boshqa');v[idx]='Boshqa: '+txt;}
+    }
+    return v;
+  }
+  const s=document.querySelector(`input[name="q${curQ}"]:checked`);
+  if(!s){alert("Iltimos, javob tanlang!");return null;}
+  if(s.value==='Boshqa'&&curQ===10){
+    const txt=document.getElementById('q10-boshqa-text').value.trim();
+    ans.q10_text=txt;
+    return 'Boshqa'+(txt?': '+txt:'');
+  }
+  return s.value;
+}
+function nextQ(){const v=getAns();if(v===null)return;ans['q'+curQ]=v;if(curQ<TOTAL){showToast(curQ);curQ++;renderQ();}else submitSurvey();}
+function prevQ(){if(curQ>1){curQ--;renderQ();}}
+
+document.addEventListener('change',e=>{
+  if(e.target.type==='radio'){
+    document.querySelectorAll(`input[name="${e.target.name}"]`).forEach(r=>r.closest('.opt').classList.toggle('sel',r.checked));
+    // Show boshqa textarea for radio
+    if(e.target.name==='q10'){
+      document.getElementById('q10-boshqa').classList.toggle('show', e.target.value==='Boshqa');
+    }
+  }
+  if(e.target.type==='checkbox'){
+    e.target.closest('.opt').classList.toggle('sel',e.target.checked);
+    // Show boshqa textarea for checkboxes
+    const boshqaMap={'q7':'q7-boshqa','q11':'q11-boshqa','q12':'q12-boshqa'};
+    if(boshqaMap[e.target.name]){
+      const hasBoshqa=[...document.querySelectorAll(`input[name="${e.target.name}"]:checked`)].some(c=>c.value==='Boshqa');
+      document.getElementById(boshqaMap[e.target.name]).classList.toggle('show',hasBoshqa);
+    }
+  }
+});
+
+async function submitSurvey(){
+  const btn=document.getElementById('btn-next');btn.disabled=true;btn.textContent='Saqlanmoqda...';
+  try{
+    if(db)await db.collection(COLL).add({...ans,ts:Date.now(),submittedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    localStorage.setItem('sport_done','1');
+    showPage('page-success');startConfetti();
+  }catch(e){alert("Xatolik: "+e.message);btn.disabled=false;btn.textContent='Yuborish \u2713';}
+}
+
+const TOASTS=[{icon:'\uD83D\uDC4F',msg:"Zo'r! Davom eting!"},{icon:'\uD83D\uDCAA',msg:"Ajoyib!"},{icon:'\uD83D\uDD25',msg:"Zo'r javob!"},{icon:'\u2B50',msg:"Barakalla!"},{icon:'\uD83D\uDE80',msg:"Mukammal!"},{icon:'\uD83C\uDFAF',msg:"To'g'ri yo'ldasiz!"},{icon:'\u2728',msg:"Ajoyib!"},{icon:'\uD83C\uDFC6',msg:"Deyarli yetib keldingiz!"},{icon:'\uD83D\uDCA1',msg:"Juda yaxshi!"},{icon:'\uD83C\uDF89',msg:"Oxirgi savollar!"},{icon:'\uD83C\uDF1F',msg:"Zo'r!"},];
+let toastTimer;
+function showToast(q){
+  const t=TOASTS[Math.min(q-1,TOASTS.length-1)];
+  document.getElementById('toast-icon').textContent=t.icon;
+  document.getElementById('toast-msg').textContent=t.msg;
+  document.getElementById('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>document.getElementById('toast').classList.remove('show'),2200);
+}
+
+// CERTIFICATE
+function genCert(){
+  const name=document.getElementById('cert-name').value.trim().toUpperCase();
+  if(!name){document.getElementById('cert-name').focus();return;}
+  document.getElementById('cert-input-step').style.display='none';
+  document.getElementById('cert-show-step').style.display='block';
+  const canvas=document.getElementById('cert-canvas');
+  const img=new Image();
+  img.crossOrigin='anonymous';
+  img.onload=function(){
+    canvas.width=img.width;canvas.height=img.height;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(img,0,0);
+    const navy='#0d2a66';
+    // NAME: area x=622..1393, bottom y=742 (15px above line at 757)
+    const areaW=1393-622;
+    let fs=54;
+    ctx.font=`bold ${fs}px Arial`;
+    while(ctx.measureText(name).width>areaW&&fs>22){fs--;ctx.font=`bold ${fs}px Arial`;}
+    const tw=ctx.measureText(name).width;
+    ctx.fillStyle=navy;
+    ctx.fillText(name,622+(areaW-tw)/2,742);
+    // DATE & ID: aynan bir xil Y=1175, font=30px
+    const now=new Date();
+    const dateStr=String(now.getDate()).padStart(2,'0')+'.'+String(now.getMonth()+1).padStart(2,'0')+'.'+now.getFullYear();
+    const idStr='ID:'+String(Math.floor(Math.random()*90000+10000));
+    ctx.font='bold 30px Arial';
+    ctx.fillStyle=navy;
+    const dw=ctx.measureText(dateStr).width;
+    ctx.fillText(dateStr,(267+420)/2-dw/2,1175);
+    ctx.fillText(idStr,514,1175);
+  };
+  img.src='cert_blank.png';
+}
+function downloadCert(){
+  const canvas=document.getElementById('cert-canvas');
+  const name=document.getElementById('cert-name').value.trim()||'sertifikat';
+  const a=document.createElement('a');
+  a.download=`sertifikat-${name}.png`;
+  a.href=canvas.toDataURL('image/png');a.click();
+}
+
+// CONFETTI
+function startConfetti(){
+  const canvas=document.getElementById('confetti-canvas');
+  canvas.style.display='block';canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const ctx=canvas.getContext('2d');
+  const colors=['#16a34a','#22c55e','#4ade80','#fbbf24','#60a5fa','#f472b6','#a78bfa'];
+  const pieces=Array.from({length:120},()=>({x:Math.random()*canvas.width,y:-10-Math.random()*200,r:Math.random()*6+3,color:colors[Math.floor(Math.random()*colors.length)],tilt:Math.random()*10-10,tiltAngle:0,tiltSpeed:Math.random()*.05+.02}));
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pieces.forEach(p=>{ctx.beginPath();ctx.lineWidth=p.r/2;ctx.strokeStyle=p.color;ctx.moveTo(p.x+p.tilt+p.r/4,p.y);ctx.lineTo(p.x+p.tilt,p.y+p.tilt+p.r/4);ctx.stroke();p.tiltAngle+=p.tiltSpeed;p.y+=(Math.cos(frame*.01)+3+p.r/2)/2;p.tilt=Math.sin(p.tiltAngle)*15;if(p.y>canvas.height){p.y=-10;p.x=Math.random()*canvas.width;}});
+    frame++;if(frame<220)requestAnimationFrame(draw);else{ctx.clearRect(0,0,canvas.width,canvas.height);canvas.style.display='none';}
+  }draw();
+}
+
+// ADMIN
+async function adminLogin(){
+  const email=document.getElementById('al-email').value.trim();
+  const pass=document.getElementById('al-pass').value;
+  const err=document.getElementById('al-err');const btn=document.getElementById('al-btn');
+  err.style.display='none';
+  if(!email||!pass){err.textContent="Email va parolni kiriting!";err.style.display='block';return;}
+  btn.disabled=true;btn.textContent='Kirilmoqda...';
+  try{await auth.signInWithEmailAndPassword(email,pass);showPage('page-admin');loadAdminData();}
+  catch(e){err.textContent=['auth/wrong-password','auth/user-not-found','auth/invalid-credential'].includes(e.code)?"Email yoki parol noto'g'ri!":'Xatolik: '+e.message;err.style.display='block';}
+  finally{btn.disabled=false;btn.textContent='Kirish';}
+}
+async function adminLogout(){try{await auth.signOut();}catch(e){}showPage('page-landing');}
+
+let allData=[],filteredData=[],activeDistrict='';
+
+async function loadAdminData(){
+  if(!db){showNoDb();return;}
+  try{
+    const snap=await db.collection(COLL).orderBy('ts','desc').get();
+    allData=snap.docs.map(d=>({id:d.id,...d.data()}));
+    filteredData=[...allData];
+    renderKPI();renderCharts();renderDistricts();renderOpen();renderTable();
+  }catch(e){document.getElementById('tc-load').innerHTML=`<div class="empty-blk">Xatolik: ${e.message}</div>`;}
+}
+
+function applyFilter(){
+  activeDistrict=document.getElementById('district-filter').value;
+  filteredData=activeDistrict?allData.filter(r=>r.q1===activeDistrict):[...allData];
+  document.getElementById('filter-count').textContent=activeDistrict?filteredData.length+' ta javob':'';
+  document.getElementById('admin-title').textContent=activeDistrict?'\uD83D\uDCCD '+activeDistrict:'Natijalar paneli';
+  renderKPI();renderCharts();renderOpen();renderTable();
+}
+function resetFilter(){
+  document.getElementById('district-filter').value='';
+  activeDistrict='';filteredData=[...allData];
+  document.getElementById('filter-count').textContent='';
+  document.getElementById('admin-title').textContent='Natijalar paneli';
+  renderKPI();renderCharts();renderOpen();renderTable();
+}
+
+function fmtDate(ts){if(!ts)return'\u2014';return new Date(ts).toLocaleDateString('uz-UZ',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+
+function renderKPI(){
+  const n=filteredData.length,today=new Date().toDateString();
+  document.getElementById('k-total').textContent=n;
+  document.getElementById('k-today').textContent=filteredData.filter(r=>r.ts&&new Date(r.ts).toDateString()===today).length;
+  document.getElementById('k-sport').textContent=n?Math.round(filteredData.filter(r=>r.q4==='Ha').length/n*100)+'%':'0%';
+  document.getElementById('k-majmua').textContent=filteredData.filter(r=>r.q6==='Ha').length;
+  document.getElementById('k-last').textContent=filteredData[0]?fmtDate(filteredData[0].ts):'\u2014';
+}
+
+function countField(f, exclude=[]){
+  const c={};
+  filteredData.forEach(r=>{
+    const v=r[f];
+    if(!v)return;
+    if(Array.isArray(v))v.forEach(x=>{if(!exclude.includes(x))c[x]=(c[x]||0)+1;});
+    else{if(!exclude.includes(v))c[v]=(c[v]||0)+1;}
+  });
+  return c;
+}
+
+const DPAL=["#2563EB","#16A34A","#D97706","#DC2626","#7C3AED","#0891B2","#BE185D","#65A30D","#EA580C","#4F46E5","#0D9488","#B45309"];
+
+function dashCard(qnum, title, note, inner){
+  return `<div class="dash-card"><div class="dash-card-hd"><span class="dash-qnum">${qnum}-savol</span><span class="dash-qtitle">${title}</span><span class="dash-qnote">${note}</span></div>${inner}</div>`;
+}
+
+function makeBar(counts, total){
+  const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  if(!entries.length)return'<div style="color:var(--text3);font-size:13px;text-align:center;padding:12px">Ma\'lumot yo\'q</div>';
+  const max=Math.max(...entries.map(e=>e[1]),1);
+  return entries.map(([k,v],i)=>{
+    const pct=total?Math.round(v/total*100):0;
+    const barW=Math.round(v/max*100);
+    return `<div class="db-row">
+      <div class="db-label" title="${esc(k)}">${esc(k)}</div>
+      <div class="db-track"><div class="db-fill" style="width:${barW}%;background:${DPAL[i%DPAL.length]}"></div></div>
+      <div class="db-stat">${v} (${pct}%)</div>
+    </div>`;
+  }).join('');
+}
+
+function makeDonut(counts, total){
+  const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  if(!entries.length)return'<div style="color:var(--text3);font-size:13px;text-align:center;padding:12px">Ma\'lumot yo\'q</div>';
+  const r=50,cx=70,cy=70,circ=2*Math.PI*r;
+  let offset=0;
+  const segs=entries.map(([label,val],i)=>{
+    const pct=total?val/total:0;
+    const dash=pct*circ;
+    const s={label,val,pct,dash,offset,color:DPAL[i%DPAL.length]};
+    offset+=dash;
+    return s;
+  });
+  const circles=segs.map(s=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="22" stroke-dasharray="${s.dash} ${circ-s.dash}" stroke-dashoffset="${-s.offset+circ*0.25}" style="transform:rotate(-90deg);transform-origin:center"/>`).join('');
+  const legend=segs.map(s=>`<div class="donut-leg-row"><div class="donut-dot" style="background:${s.color}"></div><span style="color:#374151">${esc(s.label)}</span><span style="color:#9ca3af;margin-left:3px">${s.val} (${Math.round(s.pct*100)}%)</span></div>`).join('');
+  return `<div class="donut-wrap">
+    <svg width="140" height="140" viewBox="0 0 140 140" style="flex-shrink:0">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f3f4f6" stroke-width="22"/>
+      ${circles}
+      <text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="22" font-weight="700" fill="#111827">${total}</text>
+      <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="10" fill="#6b7280">javob</text>
+    </svg>
+    <div class="donut-legend">${legend}</div>
+  </div>`;
+}
+
+function renderCharts(){
+  const el=document.getElementById('tc-body');
+  document.getElementById('tc-load').style.display='none';
+  el.style.display='block';
+  const n=filteredData.length;
+  if(!n){el.innerHTML='<div class="empty-blk">Hali javob yo\'q</div>';return;}
+
+  // Har savol uchun ruxsat etilgan qiymatlar — boshqa savolning javoblari aralashib ketmasin
+  const VALID={
+    q1:new Set(DISTRICTS),
+    q2:new Set(["Erkak","Ayol"]),
+    q3:new Set(["15 yoshgacha","16-30 yosh","16\u201330 yosh","31-64 yosh","31\u201364 yosh","64 yoshdan yuqori"]),
+    q4:new Set(["Ha","Yo'q"]),
+    q5:new Set(["Juda yaxshi","Yaxshi","O'rtacha","Past","Juda past"]),
+    q6:new Set(["Ha","Yo'q"]),
+    q7:new Set(["Futbol","Voleybol","Basketbol","Kurash","Boks","Shaxmat/shashka","Gimnastika","Tennis","Sport majmuasi mavjud emas"]),
+    q8:new Set(["Ha, to'liq qoniqtiradi","Qisman qoniqtiradi","Qoniqtirmaydi","Fikr bildirish qiyin"]),
+    q9:new Set(["Ha","Yo'q"]),
+    q10:new Set(["Vaqtim yetmaydi","Qiziqish yoki motivatsiya yo'q","Yaqin hududda mos sport yo'nalishi yo'q","Sport inshootlari yetarli emas","Hech qanday to'sqinlik yo'q","Boshqa"]),
+    q11:new Set(["Karate","Futbol","Boks","Taekvondo","Tennis","Yugurish","Kurash","Gimnastika","Dzyudo"]),
+    q12:new Set(["Yangi sport majmualari","Arzon yoki bepul to'garaklar","Malakali murabbiylar","Musobaqalar va turnirlar","Reklama va targ'ibot","Boshqa"])
+  };
+
+  function cnt(f){
+    const valid=VALID[f];
+    const c={};
+    filteredData.forEach(r=>{
+      const v=r[f];
+      if(v===undefined||v===null||v==='')return;
+      if(Array.isArray(v)){
+        v.forEach(x=>{
+          const xs=String(x||'').trim();
+          if(!xs||!valid.has(xs))return;
+          c[xs]=(c[xs]||0)+1;
+        });
+      } else {
+        const vs=String(v).trim();
+        if(!valid.has(vs))return;
+        c[vs]=(c[vs]||0)+1;
+      }
+    });
+    return c;
+  }
+
+  function nValid(f){
+    const valid=VALID[f];
+    return filteredData.filter(r=>{
+      const v=r[f];
+      if(v===undefined||v===null||v==='')return false;
+      if(Array.isArray(v))return v.some(x=>valid.has(String(x||'').trim()));
+      return valid.has(String(v).trim());
+    }).length;
+  }
+
+  function cardBar(qnum,title,f){
+    const counts=cnt(f);
+    const nv=nValid(f);
+    const tot=Object.values(counts).reduce((a,b)=>a+b,0)||nv;
+    return dashCard(qnum,title,`${nv} javob`,makeBar(counts,tot));
+  }
+  function cardDonut(qnum,title,f){
+    const counts=cnt(f);
+    const nv=nValid(f);
+    const tot=Object.values(counts).reduce((a,b)=>a+b,0)||nv;
+    return dashCard(qnum,title,`${nv} javob`,makeDonut(counts,tot));
+  }
+  function cardBarMulti(qnum,title,f){
+    const counts=cnt(f);
+    const nv=nValid(f);
+    return dashCard(qnum,title,`${nv} javob · ko'p tanlov`,makeBar(counts,nv));
+  }
+
+  let h='';
+
+  h+=`<div class="dash-stitle">👤 Demografiya</div>`;
+  h+=`<div class="dash-grid">`;
+  h+=cardDonut(2,'Jins','q2');
+  h+=cardBar(3,'Yosh guruhi','q3');
+  h+=`</div>`;
+
+  h+=`<div class="dash-sdiv"></div><div class="dash-stitle">⚽ Sport faolligi</div>`;
+  h+=`<div class="dash-grid">`;
+  h+=cardDonut(4,'Sportga qiziqasizmi?','q4');
+  h+=cardDonut(9,"Muntazam shug'ullanasizmi?",'q9');
+  h+=`</div>`;
+  h+=`<div class="dash-grid full">`;
+  h+=cardBar(5,"Sog'lom turmush tarzi darajasi",'q5');
+  h+=`</div>`;
+
+  h+=`<div class="dash-sdiv"></div><div class="dash-stitle">🏟 Infratuzilma</div>`;
+  h+=`<div class="dash-grid">`;
+  h+=cardDonut(6,'Sport majmuasi mavjudmi?','q6');
+  h+=cardBar(8,'Murabbiy sifatiga qoniqasizmi?','q8');
+  h+=`</div>`;
+  h+=`<div class="dash-grid full">`;
+  h+=cardBarMulti(7,"Qaysi sport turlarini afzal ko'rasiz?",'q7');
+  h+=`</div>`;
+
+  h+=`<div class="dash-sdiv"></div><div class="dash-stitle">🚧 To'sqinliklar va takliflar</div>`;
+  h+=`<div class="dash-grid full">`;
+  h+=cardBar(10,"Sport bilan shug'ullanishga to'sqinliklar",'q10');
+  h+=`</div>`;
+  h+=`<div class="dash-grid full">`;
+  h+=cardBarMulti(11,"Qaysi yangi to'garaklar kerak?",'q11');
+  h+=`</div>`;
+  h+=`<div class="dash-grid full">`;
+  h+=cardBarMulti(12,'Rivojlantirish uchun nima zarur?','q12');
+  h+=`</div>`;
+
+  if(!activeDistrict){
+    h+=`<div class="dash-sdiv"></div><div class="dash-stitle">🗺 Tumanlar bo'yicha</div>`;
+    h+=`<div class="dash-grid full">`;
+    h+=cardBar(1,"Tuman bo'yicha taqsimot",'q1');
+    h+=`</div>`;
+  }
+
+  el.innerHTML=h;
+}
+
+function renderDistricts(){
+  const el=document.getElementById('td-body');
+  const dc={};allData.forEach(r=>{if(r.q1)dc[r.q1]=(dc[r.q1]||0)+1;});
+  const max=Math.max(...Object.values(dc),1);
+  const sorted=Object.entries(dc).sort((a,b)=>b[1]-a[1]);
+  let h='<div class="district-grid">';
+  sorted.forEach(([d,cnt])=>{
+    const pct=Math.round(cnt/max*100);
+    h+=`<div class="dc ${activeDistrict===d?'active-d':''}" onclick="filterByDistrict('${d}')">
+      <div class="dc-name">${d}</div>
+      <div class="dc-count">${cnt}</div>
+      <div class="dc-lbl">ta javob</div>
+      <div class="dc-bar"><div class="dc-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  });
+  h+='</div>';
+  if(!sorted.length)h='<div class="empty-blk">Hali javob yo\'q</div>';
+  el.innerHTML=h;
+}
+
+function filterByDistrict(d){
+  document.getElementById('district-filter').value=d;
+  applyFilter();
+  showTab('t-charts');
+}
+
+function renderOpen(){
+  const el=document.getElementById('to-body');
+  document.getElementById('to-load').style.display='none';el.style.display='block';
+  const items=filteredData.filter(r=>r.q10==='Boshqa');
+  let h=`<div class="rsec"><div class="rsec-title">10-savol: "Boshqa" to'sqinlik izohlari <span class="rbadge">${items.length} javob</span></div><div class="olist">`;
+  if(!items.length)h+='<div style="text-align:center;padding:20px;color:var(--text3)">Ochiq javob yo\'q</div>';
+  items.forEach(r=>{h+=`<div class="oi">${esc(r.q10_text||'(yozilmagan)')}<div class="oi-meta">${r.q1||'\u2014'} \u00b7 ${r.q2||''} \u00b7 ${fmtDate(r.ts)}</div></div>`;});
+  el.innerHTML=h+'</div></div>';
+}
+
+function renderTable(){
+  const el=document.getElementById('ta-body');
+  document.getElementById('ta-load').style.display='none';el.style.display='block';
+  if(!filteredData.length){el.innerHTML='<div class="empty-blk">Hali javob yo\'q</div>';return;}
+  let h=`<div style="font-size:13px;color:var(--text2);margin-bottom:12px">Jami <b>${filteredData.length}</b> ta javob${activeDistrict?' ('+activeDistrict+')':''}</div>
+  <div class="tbl-wrap"><table><thead><tr>
+  <th>#</th><th>Sana</th><th>Tuman</th><th>Jins</th><th>Yosh</th><th>Qiziq.</th><th>Sog'lom turmush</th>
+  <th>Majmua</th><th>Sport turlari</th><th>Murabbiy</th><th>Muntazam</th><th>To'sqinlik</th><th>Yangi to'g.</th><th>Zarur</th>
+  </tr></thead><tbody>`;
+  filteredData.forEach((r,i)=>{
+    const q7=Array.isArray(r.q7)?r.q7.join(', '):(r.q7||'\u2014');
+    const q11=Array.isArray(r.q11)?r.q11.join(', '):(r.q11||'\u2014');
+    const q12=Array.isArray(r.q12)?r.q12.join(', '):(r.q12||'\u2014');
+    h+=`<tr><td>${i+1}</td><td>${fmtDate(r.ts)}</td>
+    <td title="${esc(r.q1||'')}">${esc((r.q1||'\u2014').slice(0,12))}${(r.q1||'').length>12?'...':''}</td>
+    <td>${r.q2||'\u2014'}</td><td>${r.q3||'\u2014'}</td><td>${r.q4||'\u2014'}</td><td>${r.q5||'\u2014'}</td>
+    <td>${r.q6||'\u2014'}</td>
+    <td title="${esc(q7)}">${esc(q7.slice(0,14))}${q7.length>14?'...':''}</td>
+    <td title="${esc(r.q8||'')}">${esc((r.q8||'\u2014').slice(0,12))}${(r.q8||'').length>12?'...':''}</td>
+    <td>${r.q9||'\u2014'}</td>
+    <td title="${esc(r.q10||'')}">${esc((r.q10||'\u2014').slice(0,12))}${(r.q10||'').length>12?'...':''}</td>
+    <td title="${esc(q11)}">${esc(q11.slice(0,14))}${q11.length>14?'...':''}</td>
+    <td title="${esc(q12)}">${esc(q12.slice(0,14))}${q12.length>14?'...':''}</td>
+    </tr>`;
+  });
+  el.innerHTML=h+'</tbody></table></div>';
+}
+
+function showTab(id){
+  ['t-charts','t-districts','t-open','t-all'].forEach(t=>document.getElementById(t).style.display=t===id?'block':'none');
+  document.querySelectorAll('.atab').forEach((t,i)=>t.classList.toggle('active',['t-charts','t-districts','t-open','t-all'][i]===id));
+  if(id==='t-districts')renderDistricts();
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function exportExcel(){
+  if(!filteredData.length){alert("Ma'lumot yo'q!");return;}
+  const rows=filteredData.map((r,i)=>({'No':i+1,'Sana':r.ts?new Date(r.ts).toLocaleString('uz-UZ'):'',' Tuman':r.q1||'','Jins':r.q2||'','Yosh':r.q3||'','Sportga qiziqish':r.q4||'',"Sog'lom turmush":r.q5||'','Sport majmuasi':r.q6||'','Sport turlari':Array.isArray(r.q7)?r.q7.join('; '):(r.q7||''),'Murabbiy malakasi':r.q8||'','Muntazam sport':r.q9||'',"To'sqinlik":r.q10||'',"Yangi to'garaklar":Array.isArray(r.q11)?r.q11.join('; '):(r.q11||''),'Zarur narsalar':Array.isArray(r.q12)?r.q12.join('; '):(r.q12||'')}));
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.json_to_sheet(rows);
+  ws['!cols']=[5,20,22,10,14,14,18,14,34,20,14,28,30,34].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,ws,activeDistrict||'Barcha javoblar');
+  XLSX.writeFile(wb,`sport-${(activeDistrict||'barchasi').replace(/\s/g,'-')}-${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+function exportCSV(){
+  if(!filteredData.length){alert("Ma'lumot yo'q!");return;}
+  const hdr=['#','Sana','Tuman','Jins','Yosh','Qiziqish',"Sog'lom turmush",'Majmua','Sport turlari','Murabbiy','Muntazam',"To'sqinlik","Yangi to'garaklar",'Zarur'];
+  const rows=filteredData.map((r,i)=>[i+1,r.ts?new Date(r.ts).toLocaleString('uz-UZ'):'',r.q1||'',r.q2||'',r.q3||'',r.q4||'',r.q5||'',r.q6||'',Array.isArray(r.q7)?r.q7.join('; '):(r.q7||''),r.q8||'',r.q9||'',r.q10||'',Array.isArray(r.q11)?r.q11.join('; '):(r.q11||''),Array.isArray(r.q12)?r.q12.join('; '):(r.q12||'')]);
+  const csv=[hdr,...rows].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));a.download=`sport-${(activeDistrict||'barchasi').replace(/\s/g,'-')}-${new Date().toISOString().slice(0,10)}.csv`;a.click();
+}
+function showNoDb(){['tc-load','to-load','ta-load'].forEach(id=>document.getElementById(id).innerHTML='<div class="empty-blk">Firebase ulanmagan</div>');}
+</script>
+</body>
+</html>
